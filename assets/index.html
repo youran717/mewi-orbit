@@ -121,7 +121,7 @@ button,input,select{min-height:40px}
 .queue-item .qno{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(139,124,255,.25);color:#D6CFFF;font-size:11px;display:flex;align-items:center;justify-content:center}
 .queue-item .qtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .queue-item button{flex:none;background:none;border:none;color:var(--muted);font-size:12px;padding:4px 6px;min-height:28px}
-.stopbtn{flex:none;width:52px;height:48px;border:1px solid rgba(255,107,122,.55);border-radius:14px;background:rgba(255,107,122,.16);color:#FF9AA6;font-weight:700;font-size:14px;display:none}
+.stopbtn{position:relative;z-index:5;touch-action:manipulation;flex:none;width:52px;height:48px;border:1px solid rgba(255,107,122,.55);border-radius:14px;background:rgba(255,107,122,.16);color:#FF9AA6;font-weight:700;font-size:14px;display:none}
 .stopbtn.show{display:block}
 .composer{display:flex;gap:8px;align-items:flex-end}
 .composer textarea{flex:1;background:var(--panel3);border:1px solid var(--line);border-radius:14px;padding:11px 12px;font-size:16px;resize:none;min-height:48px;max-height:120px;line-height:1.45}
@@ -429,6 +429,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .chat-inputbar{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #page-chat.active{min-height:calc(100dvh - 96px)}
 .msg,.tool{scroll-margin-bottom:196px}
+.new-content-hint{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(178px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;border:1px solid rgba(139,124,255,.55);background:rgba(41,38,66,.96);color:var(--text);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.42);opacity:0;visibility:hidden;transition:opacity .22s ease,transform .28s var(--spring),visibility 0s .24s}
+.new-content-hint.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s ease,transform .28s var(--spring)}
 .toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .menu-btn{flex:none;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);display:grid;place-items:center;padding:0}
 .menu-btn svg{width:22px;height:22px}
@@ -523,7 +525,7 @@ body.history-open .history-drawer{transform:translateX(0)}
 <div class="corner-info corner-badge corner-badge-left">MEWI ORBIT</div>
 <div class="corner-info corner-badge corner-badge-right">PREVIEW</div>
 <div class="corner-info title-note">Mewi Orbit · © 2026</div>
-<div class="corner-info title-ver">v0.4.3</div>
+<div class="corner-info title-ver">v0.4.5</div>
 </div>
 
 <div class="app">
@@ -534,7 +536,7 @@ body.history-open .history-drawer{transform:translateX(0)}
       <h1>Mewi <span class="grad">Orbit</span></h1>
       <p>Mewi Studio · 喵云社 — 手机智能体外壳</p>
     </div>
-    <span class="ver">0.4.3</span>
+    <span class="ver">0.4.5</span>
   </header>
   <button class="chat-menu-fab" type="button" id="chatMenuBtn" aria-label="打开导航抽屉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
 
@@ -577,6 +579,7 @@ body.history-open .history-drawer{transform:translateX(0)}
       <button type="button" id="openHistoryBtn">历史</button>
     </div>
     <div class="chat" id="chat"></div>
+    <button type="button" class="new-content-hint" id="newContentHint">有新内容 · 回到底部</button>
 
     <section class="chat-inputbar" aria-label="输入">
       <div class="chips" id="contextChips" aria-label="已加入上下文的文件"></div>
@@ -755,10 +758,6 @@ body.history-open .history-drawer{transform:translateX(0)}
         <button class="switch" type="button" role="switch" aria-checked="false" id="ignoreStepLimitSwitch" aria-label="无视步数限制"></button>
       </div>
       <div class="switchrow">
-        <div class="txt"><b>思考过程中可以发送信息</b><span>开启后，智能体干活时发出的消息不会排队等待，而是马上先回复这条，回复完再继续原来的任务。关闭时，中途发出的消息进入排队列表，当前任务做完后按顺序自动执行。</span></div>
-        <button class="switch" type="button" role="switch" aria-checked="false" id="thinkingSendSwitch" aria-label="思考过程中可以发送信息"></button>
-      </div>
-      <div class="switchrow">
         <div class="txt"><b>后台保活</b><span>开启后启动前台服务并常驻通知，切到后台或锁屏时智能体、终端和部署的程序不容易被系统杀掉。会多耗一点电；国产系统还建议在系统设置里允许自启动、把电池策略改成不限制。网页预览里此开关只保存设置，打包版才真正启动服务。</span></div>
         <button class="switch" type="button" role="switch" aria-checked="false" id="keepAliveSwitch" aria-label="后台保活"></button>
       </div>
@@ -861,12 +860,12 @@ body.history-open .history-drawer{transform:translateX(0)}
         <img loading="lazy" decoding="async" src="about-hero.webp" alt="Mewi Orbit 六人标题背景图">
         <div class="shade">
           <img class="about-logo" loading="lazy" decoding="async" src="logo.webp" alt="Mewi Orbit logo">
-          <div><h4>Mewi Orbit</h4><p>Mewi Studio · 喵云社 · 0.4.3</p></div>
+          <div><h4>Mewi Orbit</h4><p>Mewi Studio · 喵云社 · 0.4.5</p></div>
         </div>
       </div>
       <p style="margin:0;color:var(--muted);font-size:13.5px">手机上的智能体外壳：一切皆插件，适配 Shizuku 访问全部文件，可部署 AstrBot 等程序并用内置浏览器打开本地控制台。</p>
       <button class="menurow" type="button" id="checkUpdateBtn">
-        <span class="mtxt"><b>检查更新</b><span id="updateDesc">当前 0.4.3 · 点击检查有没有新版本</span></span>
+        <span class="mtxt"><b>检查更新</b><span id="updateDesc">当前 0.4.5 · 点击检查有没有新版本</span></span>
         <span class="marrow" aria-hidden="true">›</span>
       </button>
       <div class="switchrow">
@@ -1004,12 +1003,11 @@ var state={
   perm:"workspace",
   dangerAsk:true,
   ignoreStepLimit:false,
-  thinkingSend:false,
   keepAlive:false,
   ignoreBatteryOpt:false,
   queue:[],
-  urgentQueue:[],
   interruptRequested:false,
+  runId:0,
   abortCtrl:null,
   approvalResolve:null,
   queuePaused:false,
@@ -1060,8 +1058,36 @@ document.addEventListener("pointerdown",function(e){
   setTimeout(function(){if(rip.parentNode)rip.remove()},580);
 },{passive:true});
 
+/* 自动跟随：只有用户本来就在底部附近才滚底；上滑看旧思考/工具时新内容只提示，不抢位置 */
+var chatFollowBottom=true;
+function chatDistanceToBottom(){
+  var h=Math.max(document.documentElement?document.documentElement.scrollHeight:0,document.body?document.body.scrollHeight:0);
+  return h-(window.scrollY+window.innerHeight);
+}
+function chatNearBottom(){return chatDistanceToBottom()<240}
+function showNewContentHint(){
+  var b=document.querySelector("#newContentHint");if(b)b.classList.add("show");
+}
+function hideNewContentHint(){
+  var b=document.querySelector("#newContentHint");if(b)b.classList.remove("show");
+}
+window.addEventListener("scroll",function(){
+  var page=document.querySelector("#page-chat");
+  if(!page||!page.classList.contains("active"))return;
+  chatFollowBottom=chatNearBottom();
+  if(chatFollowBottom)hideNewContentHint();
+},{passive:true});
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="newContentHint"){chatFollowBottom=true;hideNewContentHint();scrollChatToBottom()}
+});
+/* 新卡出现前先判断是否跟随（append 后高度变了再判断会误判） */
+function maybeScrollNew(el,force){
+  if(force||chatFollowBottom||chatNearBottom()){chatFollowBottom=true;hideNewContentHint();el.scrollIntoView({block:"nearest"})}
+  else showNewContentHint();
+}
 /* 进入对话页/打开历史会话：直接到底部看最新消息，不停在最顶上 */
 function scrollChatToBottom(){
+  chatFollowBottom=true;hideNewContentHint();
   function go(){
     var h=Math.max(document.documentElement?document.documentElement.scrollHeight:0,document.body?document.body.scrollHeight:0);
     window.scrollTo(0,h);
@@ -1226,9 +1252,10 @@ function addMsg(who,text,noScroll){
   var body=esc(text);
   if(who==="agent")body=body.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
   d.innerHTML='<div class="who">'+(who==="user"?"你":esc(personaName()))+'</div>'+body;
+  var followBefore=chatFollowBottom||chatNearBottom();
   chat.appendChild(d);
   if(who==="agent")state.lastAgentMsg=d;
-  if(!noScroll)d.scrollIntoView({block:"nearest"});
+  if(!noScroll)maybeScrollNew(d,who==="user"||followBefore);
   if(typeof saveCurrentSession==="function")saveCurrentSession();
   return d;
 }
@@ -1247,8 +1274,9 @@ function addTool(tag,title,bodyHtml){dfySet("busy","执行中："+title);
   d.className="tool running anim-in collapsed";
   d.innerHTML='<div class="thead"><span class="tag">'+esc(tag)+'</span><span>'+esc(title)+'</span><span class="hint">点开看命令与输出</span><span class="st"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> 执行中</span>'+CHEV+'</div><div class="tbody">'+bodyHtml+'</div>';
   bindCardToggle(d);
+  var followBefore=chatFollowBottom||chatNearBottom();
   chat.appendChild(d);
-  d.scrollIntoView({block:"nearest"});
+  maybeScrollNew(d,followBefore);
   if(typeof saveCurrentSession==="function")saveCurrentSession();
   return d;
 }
@@ -1259,8 +1287,9 @@ function addThink(title,text,usage){
   if(usage){d.dataset.miss=usage.miss||0;d.dataset.hit=usage.hit||0;d.dataset.out=usage.out||0}
   d.innerHTML='<div class="thead"><span class="tag">思考</span><span>'+esc(title)+'</span><span class="hint">点开看</span><span class="think-cost">'+esc(thinkCostText(usage))+'</span><span class="st">'+String(text).length+' 字</span>'+CHEV+'</div><div class="tbody"><div class="think-body">'+esc(text)+'</div><div class="think-cost-line">'+esc(thinkCostDetailText(usage))+'</div></div>';
   bindCardToggle(d);
+  var followBefore=chatFollowBottom||chatNearBottom();
   chat.appendChild(d);
-  d.scrollIntoView({block:"nearest"});
+  maybeScrollNew(d,followBefore);
   if(typeof saveCurrentSession==="function")saveCurrentSession();
   return d;
 }
@@ -1274,7 +1303,7 @@ function finishTool(el,statusText,cls,extraHtml){dfySet(cls==="bad"?"err":"busy"
     else el.classList.add("collapsed");
     var head=el.querySelector(".thead");if(head)head.setAttribute("aria-expanded",el.classList.contains("collapsed")?"false":"true");
   }
-  el.scrollIntoView({block:"nearest"});
+  maybeScrollNew(el,chatFollowBottom);
   if(typeof saveCurrentSession==="function")saveCurrentSession();
 }
 function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -1547,8 +1576,8 @@ function renderQueue(){
 }
 function updateRunControls(){
   var stop=$("#stopBtn");if(stop)stop.classList.toggle("show",!!state.busy);
-  var sb=$("#sendBtn");if(sb){sb.disabled=false;sb.textContent=state.busy?(state.thinkingSend?"插话":"排队"):"发送"}
-  var ti=$("#taskInput");if(ti)ti.placeholder=state.busy?(state.thinkingSend?"思考中插话：发出后马上回复，再继续干活…":"中途发消息会进入排队列表…"):"给智能体下任务，比如：把登录页的按钮改成蓝色…";
+  var sb=$("#sendBtn");if(sb){sb.disabled=false;sb.textContent=state.busy?"排队":"发送"}
+  var ti=$("#taskInput");if(ti)ti.placeholder=state.busy?"中途发消息会进入排队列表…":"给智能体下任务，比如：把登录页的按钮改成蓝色…";
 }
 function processQueue(){
   if(state.busy||state.queuePaused||!state.queue.length){renderQueue();return}
@@ -1559,11 +1588,13 @@ $("#queueClearBtn").addEventListener("click",function(){state.queue=[];state.que
 $("#queueRunBtn").addEventListener("click",function(){state.queuePaused=false;processQueue()});
 function interruptTask(){
   if(!state.busy){toast("现在没有正在执行的任务");return}
-  state.interruptRequested=true;state.queuePaused=state.queue.length>0;
+  state.interruptRequested=true;state.queuePaused=state.queue.length>0;state.runId++;
   if(state.approvalResolve){var r=state.approvalResolve;state.approvalResolve=null;r(false)}
-  if(state.abortCtrl){try{state.abortCtrl.abort()}catch(e){}}
-  toast("正在中断当前任务…");addTrace("用户中断当前任务");dfySet("wait","正在中断…");
-  renderQueue();
+  if(state.abortCtrl){try{state.abortCtrl.abort()}catch(e){}state.abortCtrl=null}
+  addMsg("agent","已中断当前任务。"+(state.queue.length?"排队列表还在，点「继续队列」可以接着跑。":""));
+  addTrace("任务已中断");toast("已中断");
+  state.busy=false;finishBilling();saveCurrentSession();dfySet("idle","已中断");
+  updateRunControls();renderQueue();
 }
 $("#stopBtn").addEventListener("click",interruptTask);
 $("#composer").addEventListener("submit",function(e){
@@ -1573,17 +1604,10 @@ $("#composer").addEventListener("submit",function(e){
   $("#taskInput").value="";
   var sb=$("#composer .sendbtn");if(sb){sb.classList.remove("sending");void sb.offsetWidth;sb.classList.add("sending")}
   if(state.busy){
-    if(state.thinkingSend){
-      state.urgentQueue.push(text);
-      addTrace("思考中插话："+text);
-      toast("已收到，马上先回复这条，回复完继续干活");
-      if(state.abortCtrl){try{state.abortCtrl.abort()}catch(err){}}
-    }else{
       state.queue.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),text:text,context:state.context.slice(),at:Date.now()});
       saveQueue();renderQueue();
       toast("已加入排队列表，当前任务做完自动执行（第 "+state.queue.length+" 条）");
       addTrace("消息排队："+text);
-    }
     return;
   }
   state.queuePaused=false;
@@ -1614,7 +1638,7 @@ function approveTool(tool,cmd){
     state.approvalResolve=function(v){actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(v)};
     allow.addEventListener("click",function(){state.approvalResolve=null;actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(true)});
     deny.addEventListener("click",function(){state.approvalResolve=null;actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(false)});
-    tool.scrollIntoView({block:"nearest"});
+    maybeScrollNew(tool,chatFollowBottom);
   });
 }
 function execForAgent(cmd){
@@ -1685,35 +1709,9 @@ function settleExtraUsage(usage){
   renderBilling();
   return parts;
 }
-async function replyUrgentQueue(){
-  while(state.urgentQueue.length&&!state.interruptRequested){
-    var text=state.urgentQueue.shift();
-    addMsg("user",text+"\n（思考中插话）");
-    state.messages.push({role:"user",content:"【用户在你干活时中途插话】"+text+"\n请先马上简短回复这条插话，不要调用工具、不要输出 orbit_exec；回复完系统会让你继续原来的任务。"});
-    saveCurrentSession();
-    try{
-      state.abortCtrl=(typeof AbortController!=="undefined")?new AbortController():null;
-      var j=await apiChat(state.messages,state.abortCtrl?state.abortCtrl.signal:null);
-      var urgentUsage=settleExtraUsage(j.usage);
-      var mo=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
-      addThink("思考过程（插话回复）",mo.reasoning_content||mo.reasoning||"",urgentUsage);
-      var clean=String(mo.content||"").replace(/<orbit_exec>[\s\S]*?(<\/orbit_exec>|$)/g,"").trim();
-      state.messages.push({role:"assistant",content:clean||"收到，我先记下，继续干活。"});
-      addMsg("agent",clean||"收到，我先记下，继续干活。");
-      addTrace("插话已回复，继续原任务");
-    }catch(e){
-      if(state.interruptRequested)throw e;
-      if(e&&e.name==="AbortError"&&state.urgentQueue.length)continue;
-      addMsg("agent","插话回复失败："+e.message+"。原任务继续。");
-      addTrace("插话回复失败："+e.message);
-    }finally{state.abortCtrl=null}
-    state.messages.push({role:"user",content:"插话已回复完毕。请继续原来的任务，不要重复已经做完的步骤。"});
-    saveCurrentSession();
-  }
-}
 async function runTask(text,ctxSnapshot){
   dfySet("busy","思考中…");
-  state.busy=true;state.interruptRequested=false;updateRunControls();renderQueue();
+  state.busy=true;state.interruptRequested=false;var myRun=++state.runId;updateRunControls();renderQueue();
   var ctxList=ctxSnapshot||state.context;
   var ctxText="";
   for(var ci=0;ci<ctxList.length;ci++){
@@ -1750,7 +1748,6 @@ async function runTask(text,ctxSnapshot){
     var maxSteps=harnessMaxSteps();
     for(var step=0;step<maxSteps;step++){
       if(state.interruptRequested)break;
-      if(state.urgentQueue.length)await replyUrgentQueue();
       if(state.interruptRequested)break;
       var j;
       beginBillingStep();
@@ -1760,7 +1757,6 @@ async function runTask(text,ctxSnapshot){
       }catch(e){
         state.abortCtrl=null;
         if(state.interruptRequested)break;
-        if(e&&e.name==="AbortError"&&state.urgentQueue.length){await replyUrgentQueue();step--;continue}
         throw e;
       }
       state.abortCtrl=null;
@@ -1785,7 +1781,6 @@ async function runTask(text,ctxSnapshot){
       var r=await execForAgent(cmd);
       state.messages.push({role:"user",content:"命令执行结果（退出码 "+r.code+"）：\n"+(r.out||"（无输出）")});
       if(state.interruptRequested)break;
-      if(state.urgentQueue.length)await replyUrgentQueue();
       saveCurrentSession();
       if(step===maxSteps-1)addMsg("agent","已连续执行 "+maxSteps+" 步，先停在这里。需要继续的话再发一次任务，我会接着这个会话往下做。");
     }
@@ -1795,10 +1790,7 @@ async function runTask(text,ctxSnapshot){
       addTrace("任务出错："+e.message);
     }
   }
-  if(state.interruptRequested){
-    addMsg("agent","已中断当前任务。"+(state.queue.length?"排队列表还在，点「继续队列」可以接着跑。":""));
-    addTrace("任务已中断");
-  }
+  if(myRun!==state.runId)return;
   endTask(state.interruptRequested);
 }
 function endTask(interrupted){
@@ -2119,13 +2111,6 @@ bindSwitch($("#ignoreStepLimitSwitch"),
     toast(v?"无视步数限制：已开启，智能体会一直做到任务完成":"无视步数限制：已关闭，恢复工作模式的步数上限");
     addTrace("步数限制："+(v?"无视（不限步数）":"按工作模式上限"));
   });
-bindSwitch($("#thinkingSendSwitch"),
-  function(){return state.thinkingSend},
-  function(v){
-    state.thinkingSend=v;saveSettings(false);updateRunControls();
-    toast(v?"思考过程中可以发送：已开启，插话会马上回复再继续干活":"思考过程中可以发送：已关闭，中途消息进入排队列表");
-    addTrace("思考中发送："+(v?"开启（马上回复）":"关闭（排队）"));
-  });
 function applyKeepAlive(v,announce){
   state.keepAlive=v;
   var sw=$("#keepAliveSwitch");if(sw)sw.setAttribute("aria-checked",v?"true":"false");
@@ -2179,7 +2164,7 @@ function collectConfig(includeSecrets){
     peak:state.peak,perm:state.perm,dangerAsk:state.dangerAsk,workspace:state.workspace,
     repo:$("#repoInput").value.trim(),autoUpdate:$("#autoUpdateSwitch").getAttribute("aria-checked")==="true",
     personaPreset:currentPersonaPreset,personaName:$("#personaNameInput").value.trim(),
-    personaPrompt:$("#personaPromptInput").value,harnessMode:$("#harnessModeSel").value,ignoreStepLimit:state.ignoreStepLimit,thinkingSend:state.thinkingSend,keepAlive:state.keepAlive,ignoreBatteryOpt:state.ignoreBatteryOpt,
+    personaPrompt:$("#personaPromptInput").value,harnessMode:$("#harnessModeSel").value,ignoreStepLimit:state.ignoreStepLimit,keepAlive:state.keepAlive,ignoreBatteryOpt:state.ignoreBatteryOpt,
     plugins:PLUGINS.map(function(p){return {id:p.id,on:p.on}})};
   if(includeSecrets){c.apiKey=$("#apiKeyInput").value;c.repoToken=$("#repoTokenInput").value}
   return c;
@@ -2208,7 +2193,6 @@ function applyConfig(c){
   }
   if(c.harnessMode)$("#harnessModeSel").value=c.harnessMode;
   if(typeof c.ignoreStepLimit==="boolean"){state.ignoreStepLimit=c.ignoreStepLimit;$("#ignoreStepLimitSwitch").setAttribute("aria-checked",c.ignoreStepLimit?"true":"false")}
-  if(typeof c.thinkingSend==="boolean"){state.thinkingSend=c.thinkingSend;$("#thinkingSendSwitch").setAttribute("aria-checked",c.thinkingSend?"true":"false");updateRunControls()}
   if(typeof c.keepAlive==="boolean")applyKeepAlive(c.keepAlive,false);
   if(typeof c.ignoreBatteryOpt==="boolean"){state.ignoreBatteryOpt=c.ignoreBatteryOpt;refreshBatteryOptStatus()}
   if(typeof c.autoUpdate==="boolean")$("#autoUpdateSwitch").setAttribute("aria-checked",c.autoUpdate?"true":"false");
@@ -2315,7 +2299,7 @@ $$("[data-browser]").forEach(function(b){
 });
 /* 检查更新：默认读官方仓库；用户填了自定义仓库时优先用自定义仓库，不覆盖已填值。 */
 var checkingUpdate=false;
-var CURRENT_VERSION="0.4.3";
+var CURRENT_VERSION="0.4.5";
 var DEFAULT_UPDATE_REPO={owner:"youran717",repo:"mewi-orbit"};
 function compareVersions(a,b){
   var pa=String(a).replace(/^[vV]/,"").split("-")[0].split(".");

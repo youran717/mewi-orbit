@@ -22,7 +22,7 @@ export ANDROID_HOME=/path/to/android-sdk
 | `BUILD_TOOLS_VERSION` | SDK 中最高版本 | 指定 build-tools 版本 |
 | `ANDROID_PLATFORM` | `android-30` | 编译平台目录 |
 | `VERSION_CODE` | `115` | APK 内部版本号 |
-| `VERSION_NAME` | `0.4.3` | APK 显示版本号 |
+| `VERSION_NAME` | `0.4.5` | APK 显示版本号 |
 | `MIN_SDK` | `26` | 最低安卓版本 |
 | `TARGET_SDK` | `30` | 目标安卓版本 |
 | `BUILD_MODE` | `unsigned` | `unsigned`、`debug` 或 `release` |
@@ -57,7 +57,7 @@ export RUNTIME_BUNDLE_SHA256="<64 位十六进制 SHA256>"
 
 运行时包内部应直接包含 `assets/` 和 `lib/` 两棵目录。脚本会拒绝绝对路径和 `..` 路径条目。
 
-当前公开源码仍缺少 Node 准确版本、每个原生库来源与校验值、`liborbitpython.so` 启动器源码或生成脚本。因此，现阶段不能只靠 Git 仓库一键完整复现正式版 0.4.3 APK。补齐运行时清单前，README 和 Release 说明必须如实保留这一限制。
+当前公开源码仍缺少 Node 准确版本、每个原生库来源与校验值、`liborbitpython.so` 启动器源码或生成脚本。因此，现阶段不能只靠 Git 仓库一键完整复现正式版 0.4.5 APK。补齐运行时清单前，README 和 Release 说明必须如实保留这一限制。
 
 ## 构建模式
 
@@ -103,7 +103,7 @@ BUILD_MODE=release ./build.sh
 
 ```bash
 ./scripts/verify-release.sh
-./scripts/verify-release.sh out/mewi-orbit-0.4.3-release.apk
+./scripts/verify-release.sh out/mewi-orbit-0.4.5-release.apk
 ```
 
 检查脚本会拦截仓库中的 keystore、APK、dex、class、so、AAR、JAR、压缩包和大肥鱼动画帧，并扫描常见密钥格式与本机绝对路径。

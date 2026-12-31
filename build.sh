@@ -5,8 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
 # Build configuration. Override any of these through the environment.
-VERSION_CODE="${VERSION_CODE:-115}"
-VERSION_NAME="${VERSION_NAME:-0.4.3}"
+VERSION_CODE="${VERSION_CODE:-117}"
+VERSION_NAME="${VERSION_NAME:-0.4.5}"
 MIN_SDK="${MIN_SDK:-26}"
 TARGET_SDK="${TARGET_SDK:-30}"
 ANDROID_PLATFORM="${ANDROID_PLATFORM:-android-30}"
