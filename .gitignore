@@ -1,0 +1,45 @@
+# Build outputs
+/build/
+/out/
+*.apk
+*.aab
+*.dex
+*.class
+
+# Signing and secrets
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+local.properties
+signing.properties
+
+# Downloaded third-party dependencies and runtimes
+/libs/
+/lib/
+/assets/dafeiyu/
+/assets/python-stdlib.zip
+/assets/npm.zip
+/third_party/downloads/
+
+# Archives and native binaries
+*.aar
+*.jar
+*.so
+*.zip
+*.tgz
+*.tar.gz
+
+# Local data and logs
+*.log
+mewi-orbit-config.json
+config.local.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

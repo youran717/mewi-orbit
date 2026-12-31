@@ -1,0 +1,3056 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="logo.webp">
+<title>Mewi Orbit</title>
+<style>
+:root{
+  --blue:#4D6BFE; --blue2:#6E8BFF; --purple:#8B7CFF; --mint:#3ED6A5; --amber:#FFB454; --red:#FF6B7A;
+  --bg:#0A0D1C; --panel:#141830; --panel2:#1A1F3D; --panel3:#10142B; --line:rgba(139,152,255,.18);
+  --text:#EEF0FF; --muted:#9AA3C7; --muted2:#6E76A0;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#0A0D1C}
+body{
+  background:
+    radial-gradient(560px 340px at 85% -60px, rgba(139,124,255,.28), transparent 65%),
+    radial-gradient(640px 420px at -10% 8%, rgba(77,107,254,.30), transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.55;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:40px}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;position:relative;padding:max(env(safe-area-inset-top,0px),var(--top-padding,0px)) 14px calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){
+  .app{border-left:1px solid var(--line);border-right:1px solid var(--line);background:rgba(13,16,34,.55)}
+}
+/* 头部 */
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 2px 12px}
+.logo{width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;box-shadow:0 8px 22px rgba(77,107,254,.4)}
+.logo svg{width:26px;height:26px}
+.topbar h1{font-size:20px;margin:0;letter-spacing:.2px;line-height:1.25}
+.topbar h1 .grad{background:linear-gradient(90deg,var(--blue2),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.topbar .ver{margin-left:auto;flex:none;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:rgba(20,24,48,.7)}
+/* Shizuku 状态卡 */
+.shizuku{background:linear-gradient(135deg,rgba(77,107,254,.20),rgba(139,124,255,.12)),var(--panel);border:1px solid rgba(110,139,255,.35);border-radius:var(--radius);padding:14px}
+.shizuku .row{display:flex;align-items:center;gap:10px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--amber);box-shadow:0 0 0 4px rgba(255,180,84,.16)}
+.dot.on{background:var(--mint);box-shadow:0 0 0 4px rgba(62,214,165,.16)}
+.shizuku h2{font-size:15.5px;margin:0}
+.shizuku .state{font-size:12.5px;color:var(--amber);font-weight:600}
+.shizuku .state.on{color:var(--mint)}
+.shizuku p{margin:8px 0 0;color:var(--muted);font-size:12.8px}
+.shizuku .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 16px;font-size:14px;font-weight:600;min-height:42px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),#5B7CFF);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(77,107,254,.35)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.small{padding:6px 12px;min-height:38px;font-size:13px;border-radius:10px}
+.btn.danger{color:var(--red);border-color:rgba(255,107,122,.4);background:rgba(255,107,122,.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.honest{margin-top:10px;font-size:12px;color:var(--muted2);border-top:1px dashed var(--line);padding-top:9px}
+/* 页面 */
+.page{display:none;padding-top:14px}
+.page.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}*{transition:none!important}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h3 .sub{margin-left:auto;font-size:11.5px;color:var(--muted2);font-weight:400}
+.label{font-size:12px;color:var(--muted);margin:0 0 6px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.8px;word-break:break-all}
+.pathbox{background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.pathbox .mono{flex:1;color:#C9D2FF}
+.linkbtn{background:none;border:none;color:var(--blue2);font-size:13px;font-weight:600;padding:8px 6px;min-height:38px}
+/* 权限三档 */
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--panel3);border:1px solid var(--line);border-radius:14px;padding:5px}
+.seg button{border:none;background:transparent;border-radius:10px;padding:9px 4px;font-size:13px;color:var(--muted);font-weight:600;min-height:44px}
+.seg button.sel{background:linear-gradient(135deg,var(--blue),#5B7CFF);color:#fff;box-shadow:0 4px 14px rgba(77,107,254,.35)}
+.perm-desc{font-size:12.5px;color:var(--muted);margin:9px 2px 0}
+/* 开关行 */
+.switchrow{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
+.switchrow:first-of-type{border-top:none}
+.switchrow .txt{flex:1;min-width:0}
+.switchrow .txt b{font-size:14px;display:block}
+.switchrow .txt span{font-size:12.3px;color:var(--muted);display:block;margin-top:1px}
+.switch{position:relative;width:52px;height:32px;flex:none;border:none;border-radius:999px;background:#2A3054;transition:background .2s;padding:0;min-height:32px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#8B93B8;transition:all .2s}
+.switch[aria-checked="true"]{background:var(--blue)}
+.switch[aria-checked="true"]::after{left:23px;background:#fff}
+/* 对话 */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--blue),#5B7CFF);color:#fff;border-bottom-right-radius:5px}
+.msg.agent{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg .who{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:.4px}
+.msg.user .who{color:rgba(255,255,255,.75)}
+.tool{align-self:flex-start;width:100%;max-width:100%;background:var(--panel3);border:1px solid var(--line);border-radius:14px;padding:11px 12px;scroll-margin-bottom:210px;scroll-margin-top:16px}
+.msg{scroll-margin-bottom:210px}
+.tool .thead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.tool .thead .tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:rgba(77,107,254,.18);color:var(--blue2)}
+.tool .thead .st{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+.tool .st.ok{color:var(--mint)} .tool .st.bad{color:var(--red)} .tool .st.wait{color:var(--amber)}
+.tool .tbody{margin-top:7px;font-size:12.5px;color:var(--muted)}
+.tool .tbody .mono{color:#C9D2FF}
+.tool pre{margin:8px 0 0;background:#0B0F24;border:1px solid var(--line);border-radius:10px;padding:9px 10px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.6;color:#C9D2FF;white-space:pre}
+.tool pre .del{color:var(--red)} .tool pre .add{color:var(--mint)}
+.tool .tactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.spin{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid rgba(110,139,255,.3);border-top-color:var(--blue2);animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(139,124,255,.16);border:1px solid rgba(139,124,255,.4);color:#D6CFFF;border-radius:999px;padding:5px 6px 5px 11px;font-size:12.3px}
+.chip button{background:rgba(255,255,255,.12);border:none;color:#fff;width:24px;height:24px;min-height:24px;border-radius:50%;font-size:13px;line-height:1;padding:0}
+.think-cost,.session-cost{font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.think-cost-line{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(139,152,255,.22);font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums}
+.queuebox{display:none;margin-bottom:9px;background:rgba(139,124,255,.10);border:1px solid rgba(139,124,255,.35);border-radius:14px;padding:8px 10px}
+.queuebox.show{display:block}
+.queue-head{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.queue-head b{color:#D6CFFF;flex:1}
+.queue-head button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:12px;min-height:28px}
+.queue-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:13px}
+.queue-item .qno{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(139,124,255,.25);color:#D6CFFF;font-size:11px;display:flex;align-items:center;justify-content:center}
+.queue-item .qtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue-item button{flex:none;background:none;border:none;color:var(--muted);font-size:12px;padding:4px 6px;min-height:28px}
+.stopbtn{flex:none;width:52px;height:48px;border:1px solid rgba(255,107,122,.55);border-radius:14px;background:rgba(255,107,122,.16);color:#FF9AA6;font-weight:700;font-size:14px;display:none}
+.stopbtn.show{display:block}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;background:var(--panel3);border:1px solid var(--line);border-radius:14px;padding:11px 12px;font-size:16px;resize:none;min-height:48px;max-height:120px;line-height:1.45}
+.composer textarea::placeholder{color:var(--muted2)}
+.sendbtn{flex:none;width:52px;height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(77,107,254,.35)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.quick button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12.5px;min-height:38px}
+.trace{list-style:none;margin:0;padding:0}
+.trace li{display:flex;gap:9px;padding:7px 0;border-top:1px dashed var(--line);font-size:12.8px;color:var(--muted)}
+.trace li:first-child{border-top:none}
+.trace time{flex:none;color:var(--muted2);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;padding-top:2px}
+.trace .tdot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none;margin-top:6px}
+.empty{color:var(--muted2);font-size:13px;text-align:center;padding:14px 0}
+
+/* 实时计费小字（输入栏下面） */
+#page-chat.active{display:flex;flex-direction:column;min-height:calc(100dvh - 112px)}
+#page-chat .chat{flex:1;min-height:0}
+.chat-inputbar{position:sticky;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;margin-top:12px;background:rgba(16,20,43,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.chat-inputbar .quick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chat-inputbar .quick::-webkit-scrollbar{display:none}
+.chat-inputbar .quick button{flex:none}
+.bill-line{display:flex;align-items:center;gap:6px;margin-top:8px;padding:0 2px;font-size:11px;line-height:1.5;color:var(--muted2);font-variant-numeric:tabular-nums}
+.bill-line .bill-main{flex:1;min-width:0}
+.bill-line b{color:var(--muted);font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--muted2);flex:none}
+.live-dot.on{background:var(--mint);box-shadow:0 0 0 3px rgba(62,214,165,.16);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.35)}}
+.bill-line .bill-actions{flex:none;display:flex;gap:2px}
+.bill-line .bill-actions button{background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;padding:4px 6px;min-height:28px;border-radius:8px}
+.bill-line .bill-actions button:active{background:rgba(139,152,255,.14)}
+.bill-sub{margin-top:1px;padding:0 2px 0 13px;font-size:10.5px;line-height:1.45;color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .usage-line{margin-top:8px;padding-top:7px;border-top:1px dashed rgba(139,152,255,.28);font-size:11.3px;color:var(--muted);font-variant-numeric:tabular-nums}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.price-grid .field{margin-bottom:11px}
+/* 文件 */
+.crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+.crumbs button{background:none;border:none;color:var(--blue2);font-weight:600;padding:7px 5px;min-height:38px;font-size:13px}
+.crumbs .sep{color:var(--muted2)}
+.crumbs .cur{color:var(--text);font-weight:700;padding:7px 5px}
+.searchbox{display:flex;gap:8px;margin-bottom:10px}
+.searchbox input{flex:1;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-width:0}
+.searchbox input::placeholder{color:var(--muted2)}
+.filelist{display:flex;flex-direction:column}
+.fitem{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:11px 4px;min-height:56px}
+.fitem:first-child{border-top:none}
+.ficon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(77,107,254,.16)}
+.ficon svg{width:20px;height:20px}
+.ficon.dir{background:rgba(255,180,84,.15)}
+.ficon.locked{background:rgba(255,107,122,.13)}
+.fitem .fmeta{flex:1;min-width:0}
+.fitem .fname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .fsub{font-size:11.8px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fitem .farrow{color:var(--muted2);flex:none;font-size:16px}
+.locktag{flex:none;font-size:11px;font-weight:700;color:var(--red);border:1px solid rgba(255,107,122,.45);border-radius:6px;padding:2px 7px}
+.opentag{flex:none;font-size:11px;font-weight:700;color:var(--mint);border:1px solid rgba(62,214,165,.45);border-radius:6px;padding:2px 7px}
+/* 终端 */
+.term{background:#070A18;border:1px solid var(--line);border-radius:var(--radius);padding:13px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.65}
+.term-out{white-space:pre-wrap;word-break:break-all;min-height:260px;max-height:46dvh;overflow-y:auto;color:#C9D2FF}
+.term-out .cmdline{color:#fff}
+.term-out .prompt{color:var(--mint);font-weight:700}
+.term-out .err{color:var(--red)}
+.term-out .dim{color:var(--muted2)}
+.term-in{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.term-in .prompt{color:var(--mint);font-weight:700;flex:none}
+.term-in input{flex:1;background:none;border:none;font-family:inherit;font-size:16px;color:#fff;min-width:0;padding:6px 0}
+.term-in input:focus{outline:none}
+.term-keys{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.term-keys button{background:var(--panel2);border:1px solid var(--line);color:#C9D2FF;border-radius:9px;padding:7px 12px;font-size:12.5px;min-height:38px;font-family:ui-monospace,Menlo,monospace}
+/* 插件 */
+.plug{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-top:1px solid var(--line)}
+.plug:first-of-type{border-top:none}
+.plug .picon{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(77,107,254,.25),rgba(139,124,255,.18));border:1px solid var(--line)}
+.plug .picon svg{width:21px;height:21px}
+.plug .ptxt{flex:1;min-width:0}
+.plug .ptxt b{font-size:14.5px}
+.plug .ptxt .kind{font-size:11px;color:var(--purple);font-weight:700;margin-left:6px}
+.plug .ptxt p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+/* 设置表单 */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input,.field select{width:100%;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
+.field .hint{font-size:11.8px;color:var(--muted2);margin-top:5px}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1;min-width:0}
+.note{font-size:12.5px;color:var(--muted);background:rgba(77,107,254,.10);border:1px solid rgba(77,107,254,.3);border-radius:12px;padding:10px 12px}
+.note b{color:#C9D2FF}
+/* 底部导航 */
+/* 底部导航：悬浮胶囊，7 项一行 */
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(560px,calc(100% - 20px));z-index:40;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:6px;border-radius:24px;background:rgba(18,22,48,.88);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(139,152,255,.28);box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.bottomnav button{appearance:none;-webkit-appearance:none;background:none;border:none;border-radius:18px;padding:7px 0 6px;color:var(--muted2);font-size:10.5px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;min-width:0;white-space:nowrap;transition:background .18s,color .18s,transform .12s}
+.bottomnav button svg{width:20px;height:20px;flex:none}
+.bottomnav button:active{transform:scale(.94)}
+.bottomnav button.sel{color:#fff;background:linear-gradient(135deg,rgba(77,107,254,.95),rgba(139,124,255,.85));box-shadow:0 6px 16px rgba(77,107,254,.45)}
+/* 弹窗 */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(5,7,18,.72);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{width:min(560px,100%);max-height:86dvh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));animation:up .25s ease}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 6px;font-size:17px}
+.sheet .close-x{float:right;background:var(--panel2);border:1px solid var(--line);width:38px;height:38px;border-radius:50%;color:var(--muted);font-size:16px}
+.steps{margin:12px 0;padding:0;list-style:none;counter-reset:st}
+.steps li{display:flex;gap:11px;padding:9px 0;border-top:1px dashed var(--line);font-size:14px}
+.steps li:first-child{border-top:none}
+.steps li::before{counter-increment:st;content:counter(st);flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.steps li span{color:var(--muted)} .steps li b{color:var(--text)}
+.sheet pre{background:#0B0F24;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#C9D2FF;white-space:pre-wrap;word-break:break-word}
+.sheet .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.sheet .actions .btn{flex:1}
+.toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:80;background:#232A52;border:1px solid rgba(110,139,255,.5);color:#fff;border-radius:13px;padding:11px 16px;font-size:13.5px;max-width:min(500px,92vw);text-align:center;opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.logo{overflow:hidden;background:#B9D2FF}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.about-hero{position:relative;border-radius:14px;overflow:hidden;margin-bottom:14px;border:1px solid var(--line)}
+.about-hero img{width:100%;height:230px;object-fit:cover;object-position:center 28%;display:block}
+.about-hero .shade{position:absolute;inset:auto 0 0;padding:42px 14px 12px;background:linear-gradient(transparent,rgba(7,10,24,.92));display:flex;align-items:flex-end;gap:11px}
+.about-hero .about-logo{width:58px;height:58px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,.75);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.about-hero h4{margin:0;font-size:19px;line-height:1.25}
+.about-hero p{margin:2px 0 0;color:#C9D2FF;font-size:12px}
+.menurow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);padding:13px 2px;min-height:56px}
+.menurow .mtxt{flex:1;min-width:0}.menurow b{font-size:14px;display:block}.menurow span{font-size:12.3px;color:var(--muted);display:block;margin-top:1px}
+.menurow .marrow{color:var(--muted2);font-size:18px;flex:none}
+.devrow{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid var(--line)}
+.devrow:first-of-type{border-top:none}
+.devrow .dtxt{flex:1;min-width:0}.devrow b{font-size:14px;display:block}.devrow span{font-size:12.3px;color:var(--muted);display:block}
+.update-status{font-size:12.5px;color:var(--muted);margin:9px 2px 0}
+
+/* ===== Mewi Studio 启动图 + 标题界面：照搬 SkyBOT/Mewi cat 同一套 ===== */
+#studioSplash{position:fixed;inset:0;z-index:300;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .7s ease}
+#studioSplash img{width:min(78vw,420px);opacity:0;will-change:transform,opacity;animation:studioIn .9s ease .1s forwards}
+#studioSplash.out{opacity:0;pointer-events:none}
+@keyframes studioIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+#titleScreen{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:#8B7CFF;transition:opacity .5s ease}
+#titleScreen .title-bg{position:absolute;inset:0;background:url('title-bg.webp') center 12%/cover no-repeat;opacity:0;transform:scale(1.03);will-change:transform,opacity;animation:tBgIn 1.8s ease .1s forwards}
+@keyframes tBgIn{to{opacity:1;transform:scale(1)}}
+#titleScreen .title-logo{width:64px;height:64px;border-radius:18px;object-fit:cover;box-shadow:0 8px 20px rgba(23,22,43,.35);opacity:0;animation:tFadeUp .9s ease .55s forwards}
+#titleScreen.gone{opacity:0;pointer-events:none}
+#titleScreen .dot-p{position:absolute;border-radius:50%;opacity:0;will-change:transform,opacity;animation:tDot 4.8s ease-in-out infinite}
+@keyframes tDot{0%{opacity:0;transform:translateY(16px)}35%{opacity:1}70%{opacity:.55}100%{opacity:0;transform:translateY(-46px)}}
+#titleScreen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,transparent,rgba(23,22,43,.42));pointer-events:none}
+#titleScreen .title-wrap{position:absolute;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;padding:24px 20px calc(78px + env(safe-area-inset-bottom))}
+#titleScreen .title-inner{width:min(560px,92vw);text-align:center;background:transparent;border:none;box-shadow:none}
+#titleScreen .badge{display:block;margin-top:8px;padding:6px 16px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.28em;text-indent:.28em;color:#fff;background:transparent;text-shadow:0 2px 12px rgba(76,29,149,.5);opacity:0;animation:tFadeUp .8s ease .95s forwards}
+#titleScreen h1{margin:8px 0 0;font-size:clamp(38px,11vw,56px);line-height:1.12;font-weight:900;letter-spacing:.06em}
+#titleScreen h1 span{display:inline-block;opacity:0;transform:translateY(26px) scale(.95);will-change:transform,opacity;animation:tCharIn .8s cubic-bezier(.22,1,.36,1) forwards;background:linear-gradient(160deg,#292642,#8B7CFF 55%,#E6A7FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes tCharIn{to{opacity:1;transform:translateY(0) scale(1)}}
+#titleScreen .title-sub{margin-top:10px;font-size:14px;font-weight:600;color:#fff;letter-spacing:.22em;text-shadow:0 2px 14px rgba(76,29,149,.45);opacity:0;animation:tFadeUp .9s ease 2.25s forwards}
+#titleScreen .color-line{margin:14px auto 0;width:min(260px,70%);height:5px;border-radius:999px;background:linear-gradient(90deg,#70E1C1,#8B7CFF,#E6A7FF,#526BCE);transform:scaleX(0);will-change:transform;animation:tLine .9s ease 2.45s forwards}
+@keyframes tLine{to{transform:scaleX(1)}}
+@keyframes tFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tCornerIn{from{opacity:0}to{opacity:1}}
+#titleScreen .corner-info{position:absolute;z-index:5;font-size:16px;line-height:1.2;font-weight:800;color:#fff;white-space:nowrap;background:transparent;text-shadow:0 1px 3px rgba(30,27,75,.55),0 2px 14px rgba(76,29,149,.50);opacity:0;animation:tCornerIn .9s ease forwards}
+#titleScreen .title-ver{right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));animation-delay:3.65s}
+#titleScreen .title-note{left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));font-weight:600;animation-delay:3.55s}
+#titleScreen .corner-badge{top:max(24px,env(safe-area-inset-top));font-size:13px;letter-spacing:.18em}
+#titleScreen .corner-badge-left{left:max(18px,env(safe-area-inset-left));animation-delay:3.5s}
+#titleScreen .corner-badge-right{right:max(18px,env(safe-area-inset-right));animation-delay:3.6s}
+
+/* ===== 性能优化：去毛玻璃模糊（低端机滚动每帧重绘的主因） ===== */
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(560px 340px at 85% -60px,rgba(139,124,255,.22),transparent 65%),
+             radial-gradient(640px 420px at -10% 8%,rgba(77,107,254,.24),transparent 65%)}
+.bottomnav{background:rgba(18,22,48,.97);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.chat-inputbar{background:rgba(16,20,43,.98);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.overlay{background:rgba(5,7,18,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo,.btn.primary,.seg button.sel,.sendbtn{box-shadow:none}
+.page.active{animation:fade .15s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.switch::after{transition:left .18s,background .18s}
+.toast{transition:opacity .2s,transform .2s}
+.msg,.tool{content-visibility:auto;contain-intrinsic-size:auto 80px}
+.fitem{content-visibility:auto;contain-intrinsic-size:auto 56px}
+.trace li{content-visibility:auto;contain-intrinsic-size:auto 34px}
+
+/* ===== 动画：只动 transform/opacity（GPU 合成），不用模糊/阴影动画，低端机不卡 ===== */
+:root{--spring:cubic-bezier(.34,1.45,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
+/* 背景极光：两团固定光晕缓慢漂移，transform 合成不重绘 */
+.aurora{position:fixed;z-index:0;pointer-events:none;border-radius:50%;will-change:transform}
+.aurora.a1{width:340px;height:340px;right:-130px;top:-90px;background:radial-gradient(circle,rgba(139,124,255,.30),transparent 68%);animation:drift1 15s ease-in-out infinite alternate}
+.aurora.a2{width:300px;height:300px;left:-140px;top:34%;background:radial-gradient(circle,rgba(62,214,165,.16),transparent 68%);animation:drift2 18s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(-46px,64px) scale(1.14)}}
+@keyframes drift2{to{transform:translate(58px,-52px) scale(1.1)}}
+.app{position:relative;z-index:1}
+/* 顶栏入场 + logo 轨道环/小行星绕转 */
+.topbar{animation:rise .5s var(--ease) both}
+.logo{position:relative;overflow:visible}
+.logo img{border-radius:14px}
+.logo::after{content:"";position:absolute;inset:-6px;border:1.5px dashed rgba(139,124,255,.55);border-radius:19px;animation:spinSlow 11s linear infinite;pointer-events:none}
+.logo::before{content:"";position:absolute;z-index:2;width:7px;height:7px;border-radius:50%;background:var(--mint);top:-9px;left:calc(50% - 3px);transform-origin:50% 29px;animation:spinSlow 11s linear infinite;pointer-events:none}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.topbar .ver{animation:rise .5s var(--ease) .12s both}
+/* 切页：子元素按方向错峰升起（不给整页加 transform，避免影响吸底输入栏） */
+.page.active{animation:none}
+.page.active>*{animation:rise .42s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+.page.active>*:nth-child(1){--i:0}.page.active>*:nth-child(2){--i:1}.page.active>*:nth-child(3){--i:2}
+.page.active>*:nth-child(4){--i:3}.page.active>*:nth-child(5){--i:4}.page.active>*:nth-child(6){--i:5}
+.page.active>*:nth-child(n+7){--i:6}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx,0px),16px) scale(.985)}to{opacity:1;transform:none}}
+/* 列表/消息/工具卡入场 */
+.anim-in{animation:popIn .38s var(--spring) both;animation-delay:var(--d,0ms)}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.msg.anim-msg{animation:msgIn .4s var(--spring) both}
+.msg.user.anim-msg{transform-origin:bottom right}
+.msg.agent.anim-msg{transform-origin:bottom left}
+@keyframes msgIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+.chip.anim-in{animation:chipIn .35s var(--spring) both}
+@keyframes chipIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.term-line{animation:termIn .28s var(--ease) both}
+@keyframes termIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+/* 工具执行中：顶部光带扫过（transform 平移，不重绘） */
+.tool{position:relative;overflow:hidden}
+.tool.running::before{content:"";position:absolute;top:0;left:0;width:42%;height:2.5px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--blue2),var(--purple),transparent);animation:toolSweep 1.25s ease-in-out infinite;pointer-events:none}
+@keyframes toolSweep{from{transform:translateX(-110%)}to{transform:translateX(265%)}}
+.tool .st{transition:color .25s}
+.tool.done .st{animation:stPop .4s var(--spring)}
+@keyframes stPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.tactions.anim-in{animation-delay:60ms}
+/* 底部导航：滑块跟随 + 图标弹跳 */
+.bottomnav::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 24px)/7);border-radius:18px;background:linear-gradient(135deg,rgba(77,107,254,.95),rgba(139,124,255,.88));transform:translateX(calc(var(--nav-i,0)*(100% + 2px)));transition:transform .42s var(--spring);pointer-events:none}
+.bottomnav button{position:relative;z-index:1}
+.bottomnav button.sel{background:transparent;box-shadow:none}
+.bottomnav button.sel svg{animation:navPop .45s var(--spring)}
+@keyframes navPop{0%{transform:translateY(3px) scale(.8)}55%{transform:translateY(-3px) scale(1.16)}100%{transform:none}}
+/* 权限三档滑块 */
+.seg{position:relative}
+.seg::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 22px)/3);border-radius:10px;background:linear-gradient(135deg,var(--blue),#5B7CFF);transform:translateX(calc(var(--seg-i,1)*(100% + 6px)));transition:transform .38s var(--spring);pointer-events:none}
+.seg button{position:relative;z-index:1;transition:color .25s,transform .15s}
+.seg button:active{transform:scale(.96)}
+.seg button.sel{background:transparent;box-shadow:none}
+/* 开关弹簧（knob 用 transform） */
+.switch{transition:background .25s}
+.switch::after{left:3px;transition:transform .34s var(--spring),background .25s}
+.switch[aria-checked="true"]::after{left:3px;transform:translateX(20px)}
+.switch:active::after{transform:scaleX(1.18)}
+.switch[aria-checked="true"]:active::after{transform:translateX(20px) scaleX(1.18)}
+/* 按钮按压 + 波纹 + 主按钮流光 */
+.btn,.quick button,.term-keys button,.linkbtn,.crumbs button,.menurow,.sendbtn{transition:transform .16s var(--ease),background .2s,color .2s,border-color .2s}
+.btn:active,.quick button:active,.term-keys button:active{transform:scale(.95)}
+.menurow:active{transform:scale(.985)}
+.btn,.quick button,.term-keys button,.fitem{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(160,180,255,.38);transform:scale(0);opacity:1;pointer-events:none;animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-18deg);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(0) skewX(-18deg)}85%,100%{transform:translateX(420%) skewX(-18deg)}}
+.sendbtn.sending{animation:sendPop .5s var(--spring)}
+@keyframes sendPop{0%{transform:scale(.86)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+.quick button{animation:popIn .36s var(--spring) both}
+.quick button:nth-child(2){animation-delay:50ms}.quick button:nth-child(3){animation-delay:100ms}
+/* 输入聚焦上浮描边 */
+.composer textarea,.field input,.field select,.searchbox input{transition:border-color .22s,transform .22s var(--ease)}
+.composer textarea:focus,.field input:focus,.field select:focus,.searchbox input:focus{border-color:rgba(110,139,255,.75);outline:none}
+.chat-inputbar{transition:transform .25s var(--ease),border-color .25s}
+.chat-inputbar:focus-within{transform:translateY(-2px);border-color:rgba(110,139,255,.55)}
+.field:focus-within label{color:#C9D2FF}
+/* 文件行/插件行细节 */
+.fitem{transition:background .2s}
+.fitem:active{background:rgba(110,139,255,.09)}
+.fitem .ficon{transition:transform .25s var(--spring)}
+.fitem:active .ficon{transform:scale(1.14) rotate(-4deg)}
+.fitem .farrow{transition:transform .25s var(--ease)}
+.fitem:active .farrow{transform:translateX(4px)}
+.plug .picon{transition:transform .3s var(--spring)}
+.plug:active .picon{transform:scale(1.1) rotate(4deg)}
+.menurow .marrow{transition:transform .25s var(--ease)}
+.menurow:active .marrow{transform:translateX(4px)}
+/* 弹窗淡入 + 底部 sheet 弹簧，关闭也有动画 */
+.overlay{display:flex;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .24s}
+.overlay.open{opacity:1;visibility:visible;transition:opacity .22s ease}
+.overlay.closing{opacity:0;visibility:visible;transition:opacity .19s ease}
+.sheet{animation:none;transform:translateY(34px) scale(.985);opacity:.6;transition:transform .36s var(--spring),opacity .22s ease}
+.overlay.open .sheet{transform:none;opacity:1}
+.overlay.closing .sheet{transform:translateY(40px) scale(.985);opacity:.5;transition:transform .2s ease-in,opacity .18s ease}
+.overlay.open .steps li{animation:popIn .36s var(--spring) both}
+.overlay.open .steps li:nth-child(2){animation-delay:60ms}.overlay.open .steps li:nth-child(3){animation-delay:120ms}.overlay.open .steps li:nth-child(4){animation-delay:180ms}
+/* Toast 弹簧 */
+.toast{transform:translate(-50%,18px) scale(.94);transition:opacity .22s ease,transform .34s var(--spring)}
+.toast.show{transform:translate(-50%,0) scale(1)}
+/* 关于横幅慢推近、标题 logo 漂浮 */
+.about-hero img{animation:heroZoom 16s ease-in-out infinite alternate;will-change:transform}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+#titleScreen .title-logo{animation:tFadeUp .9s ease .55s forwards,tFloat 3.4s ease-in-out 1.7s infinite alternate}
+@keyframes tFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+/* 终端提示符呼吸 */
+.term-in .prompt{animation:promptPulse 1.6s ease-in-out infinite}
+@keyframes promptPulse{50%{opacity:.45}}
+/* 计费小字跳动由 JS animate 驱动，这里只给圆点加光晕呼吸 */
+.live-dot.on{animation:pulse 1.1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .aurora{display:none}
+  .sheet{transform:none;opacity:1}
+}
+
+/* dsh-dafeiyu 本体页面内角色：本体 img 本来 pointerEvents:none 固定右下角，
+   宿主层改成可按住拖动（位置走 CSS 变量，本体每帧重写 inline style 也冲不掉） */
+#dshDafeiyuOverlay{position:fixed;inset:0;pointer-events:none;z-index:2147483000}
+#dshDafeiyuOverlay img{left:var(--dfy-pet-x,calc(100vw - 148px))!important;top:var(--dfy-pet-y,calc(100dvh - 206px - var(--bottom-padding,0px)))!important;right:auto!important;bottom:auto!important;pointer-events:auto!important;touch-action:none!important;cursor:grab;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+#dshDafeiyuOverlay img.dfy-dragging{cursor:grabbing}
+#dafeiyuSettings{color:var(--text);font-size:14px}
+#dafeiyuSettings input,#dafeiyuSettings select{accent-color:#8B7CFF}
+
+/* ===== 0.0.10 预览：导航抽屉 + 输入栏不挡 + 命令折叠 ===== */
+.app{padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.chat-inputbar{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#page-chat.active{min-height:calc(100dvh - 96px)}
+.msg,.tool{scroll-margin-bottom:196px}
+.toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.menu-btn{flex:none;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);display:grid;place-items:center;padding:0}
+.menu-btn svg{width:22px;height:22px}
+.drawer-scrim{position:fixed;inset:0;z-index:84;background:rgba(4,6,16,.62);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .24s}
+body.drawer-open .drawer-scrim{opacity:1;visibility:visible;transition:opacity .22s ease}
+.bottomnav{left:0;right:auto;top:0;bottom:0;transform:translateX(-106%);width:min(272px,82vw);z-index:90;display:flex;flex-direction:column;gap:6px;padding:calc(18px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:0 24px 24px 0;border-left:none;background:rgba(16,20,43,.98);transition:transform .34s var(--spring);overflow-y:auto}
+body.drawer-open .bottomnav{transform:translateX(0);box-shadow:18px 0 44px rgba(0,0,0,.5)}
+.bottomnav::before{display:none}
+.bottomnav .drawer-head{padding:2px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.bottomnav .drawer-head b{font-size:17px;display:block}
+.bottomnav .drawer-head span{font-size:12px;color:var(--muted)}
+.bottomnav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding:10px 14px;border-radius:15px;font-size:14.5px;color:var(--muted)}
+.bottomnav button svg{width:21px;height:21px}
+.bottomnav button.sel{color:#fff;background:linear-gradient(135deg,rgba(77,107,254,.95),rgba(139,124,255,.88))}
+.tool details{margin-top:8px}
+.tool summary{cursor:pointer;color:var(--blue2);font-size:12.5px;font-weight:700;padding:6px 0;list-style:none}
+.tool summary::-webkit-details-marker{display:none}
+.tool summary::before{content:"▸ "}
+.tool details[open] summary::before{content:"▾ "}
+/* 思考 / 读取 / 工具卡：整卡可展开收起，默认收起只留一行 */
+.tool .thead{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;min-height:28px}
+.tool .chev{flex:none;width:20px;height:20px;display:grid;place-items:center;color:var(--muted);transition:transform .25s var(--ease)}
+.tool .chev svg{width:15px;height:15px}
+.tool:not(.collapsed) .chev{transform:rotate(90deg)}
+.tool.collapsed .tbody{display:none}
+.tool .thead .hint{font-size:11px;color:var(--muted2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool:not(.collapsed) .thead .hint{display:none}
+.tool.think{background:rgba(139,124,255,.07);border-style:dashed}
+.tool.think .tag{background:rgba(139,124,255,.18);color:var(--purple)}
+.think-body{white-space:pre-wrap;word-break:break-word;line-height:1.65;color:var(--muted)}
+.msg strong{color:#fff}
+.msg code{background:rgba(110,139,255,.16);border-radius:6px;padding:1px 5px;font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+
+/* ===== 多会话 / 历史抽屉 / AI 人设 ===== */
+.field textarea{width:100%;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.6;color:var(--text);resize:vertical;min-height:96px}
+.session-bar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:14px;background:rgba(16,20,43,.72)}
+.session-bar .s-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mint,#70E1C1);box-shadow:0 0 10px rgba(112,225,193,.8)}
+.session-bar .s-meta{flex:1;min-width:0}
+.session-bar b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-bar span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.session-bar button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700}
+.chat-menu-fab{position:fixed;left:12px;top:calc(10px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));z-index:70;width:44px;height:44px;border-radius:13px;border:1px solid rgba(139,152,255,.45);background:rgba(16,20,43,.94);color:#fff;display:none;place-items:center;padding:0;box-shadow:0 10px 24px rgba(0,0,0,.38)}
+.chat-menu-fab svg{width:22px;height:22px}
+body.chat-active .chat-menu-fab{display:grid}
+body.chat-active .topbar{display:none}
+body.chat-active .session-bar{margin-left:56px;min-height:44px}
+.history-fab{position:fixed;right:0;top:50%;transform:translate(105%,-50%);z-index:65;width:30px;height:76px;border:1px solid rgba(139,152,255,.45);border-right:none;border-radius:16px 0 0 16px;background:linear-gradient(160deg,rgba(77,107,254,.96),rgba(139,124,255,.92));color:#fff;display:grid;place-items:center;box-shadow:-8px 10px 24px rgba(0,0,0,.38);transition:transform .3s var(--spring);padding:0}
+.history-fab svg{width:18px;height:18px}
+body.chat-active .history-fab{transform:translate(0,-50%)}
+body.history-open .history-fab{transform:translate(105%,-50%)}
+.history-scrim{position:fixed;inset:0;z-index:86;background:rgba(4,6,16,.62);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .24s}
+body.history-open .history-scrim{opacity:1;visibility:visible;transition:opacity .22s ease}
+.history-drawer{position:fixed;right:0;top:0;bottom:0;z-index:92;width:min(340px,88vw);transform:translateX(106%);transition:transform .34s var(--spring);background:rgba(16,20,43,.99);border-left:1px solid var(--line);border-radius:24px 0 0 24px;padding:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;box-shadow:-18px 0 44px rgba(0,0,0,.5)}
+body.history-open .history-drawer{transform:translateX(0)}
+.history-head{display:flex;align-items:flex-start;gap:10px;padding:2px 2px 12px;border-bottom:1px solid var(--line)}
+.history-head .h-meta{flex:1;min-width:0}.history-head b{font-size:17px;display:block}.history-head span{font-size:12px;color:var(--muted)}
+.history-head button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:8px 11px;font-weight:700}
+.history-tools{display:flex;gap:8px;margin:12px 0 10px}
+.history-tools input{flex:1;min-width:0;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:10px 11px;font-size:14px;color:var(--text)}
+.history-tools button{flex:none;border:none;border-radius:12px;padding:10px 12px;background:linear-gradient(135deg,#4D6BFE,#8B7CFF);color:#fff;font-weight:800}
+.history-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.history-empty{color:var(--muted);font-size:13px;line-height:1.7;padding:18px 6px;text-align:center}
+.history-item{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:15px;padding:11px 12px;text-align:left;color:var(--text);width:100%}
+.history-item.current{border-color:rgba(112,225,193,.65);background:rgba(112,225,193,.08)}
+.history-item .hi-top{display:flex;align-items:center;gap:7px;min-width:0}
+.history-item .hi-name{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item .hi-badge{flex:none;font-size:10.5px;color:#0B1024;background:var(--mint,#70E1C1);border-radius:999px;padding:2px 7px;font-weight:800}
+.history-item .hi-preview{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.history-item .hi-foot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--muted2)}
+.history-item .hi-foot span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item .hi-act{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:5px 8px;font-size:11.5px;font-weight:700}
+.history-item .hi-act.danger{color:#FF8A96}
+.persona-presets{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.persona-presets button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:700}
+.persona-presets button.sel{color:#fff;background:linear-gradient(135deg,#4D6BFE,#8B7CFF);border-color:transparent}
+</style>
+</head>
+<body>
+<div class="aurora a1"></div><div class="aurora a2"></div>
+<div id="studioSplash"><img src="studio.webp" alt="Mewi Studio 喵云社"></div>
+<div id="titleScreen" role="button" aria-label="点任意地方进入" tabindex="0">
+<div class="title-bg"></div>
+<div class="dot-p" style="left:14%;top:22%;width:5px;height:5px;background:#E6A7FF;animation-delay:.6s"></div>
+<div class="dot-p" style="left:84%;top:18%;width:4px;height:4px;background:#fff;animation-delay:.9s"></div>
+<div class="dot-p" style="left:72%;top:72%;width:6px;height:6px;background:#70E1C1;animation-delay:1.2s"></div>
+<div class="dot-p" style="left:20%;top:80%;width:4px;height:4px;background:#E6A7FF;animation-delay:1.5s"></div>
+<div class="title-wrap"><div class="title-inner">
+<img class="title-logo" src="logo.webp" alt="Mewi Orbit logo"><div class="badge">AI AGENT</div>
+<h1><span style="animation-delay:1.15s">M</span><span style="animation-delay:1.32s">e</span><span style="animation-delay:1.49s">w</span><span style="animation-delay:1.66s">i</span><span style="animation-delay:1.83s">&nbsp;</span><span style="animation-delay:2.00s">O</span><span style="animation-delay:2.17s">r</span><span style="animation-delay:2.34s">b</span><span style="animation-delay:2.51s">i</span><span style="animation-delay:2.68s">t</span></h1>
+<div class="title-sub">手机上的智能体 · 文件与终端</div><div class="color-line"></div>
+</div></div>
+<div class="corner-info corner-badge corner-badge-left">MEWI ORBIT</div>
+<div class="corner-info corner-badge corner-badge-right">PREVIEW</div>
+<div class="corner-info title-note">Mewi Orbit · © 2026</div>
+<div class="corner-info title-ver">v0.4.2</div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <button class="menu-btn" type="button" id="menuBtn" aria-label="打开导航抽屉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <div class="logo"><img src="logo.webp" alt="Mewi Orbit 六人 logo"></div>
+    <div>
+      <h1>Mewi <span class="grad">Orbit</span></h1>
+      <p>Mewi Studio · 喵云社 — 手机智能体外壳</p>
+    </div>
+    <span class="ver">0.4.2</span>
+  </header>
+  <button class="chat-menu-fab" type="button" id="chatMenuBtn" aria-label="打开导航抽屉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+
+  <!-- ============ 任务页 ============ -->
+  <main class="page active" id="page-task">
+    <section class="card">
+      <h3>工作区 <span class="sub">智能体在此目录里干活</span></h3>
+      <div class="pathbox">
+        <span class="mono" id="workspacePath">/storage/emulated/0/MewiProjects</span>
+        <button class="linkbtn" type="button" id="changeWsBtn">更换</button>
+      </div>
+      <p class="label" style="margin-top:14px">文件权限</p>
+      <div class="seg" role="group" aria-label="文件权限">
+        <button type="button" data-perm="readonly">只读</button>
+        <button type="button" data-perm="workspace" class="sel">工作区可写</button>
+        <button type="button" data-perm="full">完全访问</button>
+      </div>
+      <p class="perm-desc" id="permDesc">工作区可写：可读写工作区内的文件，工作区外只读；改文件前按下面的审批设置确认。</p>
+      <div class="switchrow" style="margin-top:6px">
+        <div class="txt"><b>危险操作先问我</b><span>危险行为需要审批通过</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="true" id="dangerSwitch" aria-label="危险操作先问我"></button>
+      </div>
+      <button class="btn primary" type="button" id="goChatBtn" style="width:100%;margin-top:12px">去对话页给智能体下任务</button>
+      <p class="perm-desc">对话已单独成页：点左上角按钮打开抽屉选「对话」，里面只有你和智能体的对话，计费是输入栏下面一行小字。导航收进抽屉，不再挡输入框。</p>
+    </section>
+
+    <section class="card">
+      <h3>会话轨迹 <span class="sub">每一步都留痕，可回放</span></h3>
+      <ul class="trace" id="trace"></ul>
+    </section>
+  </main>
+
+
+  <!-- ============ 对话页（只有对话，计费小字在输入栏下面） ============ -->
+  <main class="page" id="page-chat">
+    <div class="session-bar" aria-label="当前会话">
+      <span class="s-dot"></span>
+      <div class="s-meta"><b id="sessionName">新会话</b><span id="sessionMeta">每次进入自动开新会话 · 历史保存在本机</span></div>
+      <button type="button" id="renameSessionBtn">改名</button>
+      <button type="button" id="openHistoryBtn">历史</button>
+    </div>
+    <div class="chat" id="chat"></div>
+
+    <section class="chat-inputbar" aria-label="输入">
+      <div class="chips" id="contextChips" aria-label="已加入上下文的文件"></div>
+      <div class="quick">
+        <button type="button" data-quick="帮我看看工作区里 main.py 有什么问题，并修好它">修一下 main.py</button>
+        <button type="button" data-quick="读取 Android/data 里应用的配置文件，看看写了什么">读 Android/data 配置</button>
+        <button type="button" data-quick="搜索项目里所有用到 TODO 的地方，列给我">搜 TODO</button>
+        <button type="button" id="expandAllBtn">展开全部</button>
+        <button type="button" id="collapseAllBtn">收起全部</button>
+      </div>
+      <div class="queuebox" id="queueBox" aria-label="排队中的消息">
+        <div class="queue-head"><b id="queueTitle">排队中</b><button type="button" id="queueRunBtn">继续队列</button><button type="button" id="queueClearBtn">清空</button></div>
+        <div id="queueList"></div>
+      </div>
+      <form class="composer" id="composer">
+        <textarea id="taskInput" rows="1" placeholder="给智能体下任务，比如：把登录页的按钮改成蓝色…" aria-label="任务输入"></textarea>
+        <button class="stopbtn" type="button" id="stopBtn" aria-label="中断当前任务">中断</button>
+        <button class="sendbtn" type="submit" id="sendBtn">发送</button>
+      </form>
+      <div class="bill-line" aria-label="实时计费">
+        <span class="live-dot" id="billLiveDot"></span>
+        <span class="bill-main" id="billLineText">会话总花费 <b>¥0.000000</b> · 未缓存 0 · 缓存 0 · 输出 0 Token</span>
+        <span class="bill-actions">
+          <button type="button" id="clearBillBtn">清零</button>
+          <button type="button" id="newSessionBtn">新会话</button>
+        </span>
+      </div>
+      <div class="bill-sub" id="billSubText">DeepSeek · deepseek-flash · 暂无请求</div>
+    </section>
+  </main>
+
+  <!-- ============ 文件页 ============ -->
+  <main class="page" id="page-files">
+    <section class="card">
+      <h3>全部文件 <span class="sub">真机文件 · 受限目录经 Shizuku 读取</span></h3>
+      <nav class="crumbs" id="crumbs" aria-label="路径"></nav>
+      <div class="searchbox">
+        <input id="fileSearch" type="search" placeholder="搜索全部文件，如 main、照片、config" aria-label="搜索文件">
+      </div>
+      <div class="filelist" id="fileList"></div>
+      <p class="honest" id="fileNote">Android/data 与 Android/obb 需 Shizuku 授权后进入；授权入口在「设置」。</p>
+    </section>
+  </main>
+
+  <!-- ============ 终端页 ============ -->
+  <main class="page" id="page-terminal">
+    <section class="card" style="padding:12px">
+      <h3 style="padding:2px 2px 0">终端 <span class="sub" id="termIdentity">当前身份：应用自身（未授权）</span></h3>
+      <div class="term">
+        <div class="term-out" id="termOut" aria-live="polite"></div>
+        <form class="term-in" id="termForm">
+          <span class="prompt" id="termPrompt">mewi:/storage/emulated/0 $</span>
+          <input id="termInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入命令，help 看帮助" aria-label="终端命令">
+        </form>
+      </div>
+      <div class="term-keys">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="ls">ls</button>
+        <button type="button" data-cmd="pwd">pwd</button>
+        <button type="button" data-cmd="whoami">whoami</button>
+        <button type="button" data-cmd="id">id</button>
+        <button type="button" data-cmd="df -h">df -h</button>
+        <button type="button" data-cmd="ls Android/data">ls Android/data</button>
+        <button type="button" data-cmd="python --version">python</button>
+        <button type="button" data-cmd="node --version">node</button>
+        <button type="button" data-cmd="clear">clear</button>
+      </div>
+      <p class="honest">授权 Shizuku 后以 shell 身份执行；未授权时以应用自身身份执行，能访问的目录有限。</p>
+    </section>
+  </main>
+
+
+  <!-- ============ 浏览器页 ============ -->
+  <main class="page" id="page-browser">
+    <section class="card">
+      <h3>内置浏览器 <span class="sub">打开本地控制台</span></h3>
+      <div class="field">
+        <label for="browserUrl">网址</label>
+        <input id="browserUrl" type="url" value="http://127.0.0.1:6185" autocomplete="off" spellcheck="false">
+        <p class="hint">部署 AstrBot 等程序后，用这里打开它的本地网页控制台。</p>
+      </div>
+      <button class="btn primary" type="button" id="openBrowserBtn" style="width:100%">打开浏览器</button>
+      <div class="quick" style="margin-top:12px">
+        <button type="button" data-browser="http://127.0.0.1:6185">AstrBot 控制台</button>
+        <button type="button" data-browser="http://127.0.0.1:7493">SkyBOT 控制台</button>
+        <button type="button" data-browser="http://127.0.0.1:3000">本地 3000</button>
+        <button type="button" data-browser="https://github.com">GitHub</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>部署提示</h3>
+      <p style="margin:0;color:var(--muted);font-size:13px">在「终端」或对话里让智能体部署程序后，回到这里填它监听的地址即可打开。程序要监听 127.0.0.1，端口以程序日志为准。</p>
+    </section>
+  </main>
+
+  <!-- ============ 插件页 ============ -->
+  <main class="page" id="page-plugins">
+    <section class="card">
+      <h3>一切皆插件 <span class="sub">外壳只负责组装</span></h3>
+      <p style="margin:0 0 6px;color:var(--muted);font-size:13px">和 DeepSeek Harness 一样，模型、工具、技能、连接器都是可插拔的插件，关掉哪个，智能体就少哪样本事。</p>
+      <div id="pluginList"></div>
+    </section>
+    <section class="card">
+      <h3>内置运行时 <span class="sub">Python + Node 已塞进包里</span></h3>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:13px">终端和智能体里可直接用 <span class="mono">python</span>、<span class="mono">pip</span>、<span class="mono">node</span>、<span class="mono">npm</span>、<span class="mono">npx</span>。pip 只装纯 Python 库（numpy 这类带编译的装不了），npm 全局包装到应用私有目录。部署 AstrBot 这类程序不用再装 Termux。</p>
+      <p class="mono" id="runtimeStatus" style="margin:0;font-size:12.5px;color:var(--muted)">运行时状态：点下面按钮检测（首次会解压标准库，稍等）</p>
+      <div class="quick" style="margin-top:10px">
+        <button type="button" id="runtimeCheckBtn">检测 Python / Node</button>
+        <button type="button" data-termcmd="python --version">python --version</button>
+        <button type="button" data-termcmd="node --version">node --version</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>大肥鱼 <span class="sub">dsh-dafeiyu 本体 0.1.23</span></h3>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:13px">已装入 dsh-dafeiyu 插件本体（Web 客户端、状态协议、全部角色动画帧），下面是本体自己的设置卡，页面里是本体页面内角色，状态由 Mewi Orbit 按本体协议推送。按住角色可以拖到任意位置，松手会记住位置；点一下是戳一下，双击回到右下角。桌面版的系统级置顶宠物需要 Windows/Linux/macOS Helper，安卓没有，所以这里是页面内角色，不是悬浮窗仿写。</p>
+      <div id="dafeiyuSettings"></div>
+    </section>
+  </main>
+
+  <!-- ============ 设置页 ============ -->
+  <main class="page" id="page-settings">
+    <section class="card">
+      <h3>模型服务</h3>
+      <div class="field">
+        <label for="providerSel">服务商</label>
+        <select id="providerSel">
+          <option value="deepseek" selected>DeepSeek</option>
+          <option value="mimo">小米 MiMo</option>
+          <option value="openai">OpenAI 兼容接口</option>
+          <option value="qwen">通义千问</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="endpointInput">接口地址</label>
+        <input id="endpointInput" type="url" value="https://api.deepseek.com" autocomplete="off" spellcheck="false">
+        <p class="hint">填服务商的 API 根地址，请求会发到这里的对话补全接口。</p>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">API Key</label>
+        <div class="keyrow">
+          <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+          <button class="btn small" type="button" id="keyEyeBtn" aria-label="显示或隐藏 API Key">显示</button>
+        </div>
+        <p class="hint">只存本机，不上传到任何服务器，也不会同步到配置仓库。</p>
+      </div>
+      <div class="field">
+        <label for="modelSel">模型</label>
+        <select id="modelSel"></select><input id="customModelInput" type="text" placeholder="自定义模型名（填了优先用这个）" autocomplete="off" spellcheck="false" style="margin-top:8px;display:none">
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn primary" type="button" id="saveSettingsBtn" style="flex:1">保存设置</button>
+        <button class="btn" type="button" id="testConnBtn" style="flex:1">测试连接</button>
+      </div>
+      <p class="honest">测试连接会用你填的地址和 Key 发一次最小请求验证。</p>
+    </section>
+
+    <section class="card" aria-label="AI 人设">
+      <h3>AI 人设 <span class="sub">名字、性格与工作方式</span></h3>
+      <div class="persona-presets" id="personaPresets">
+        <button type="button" data-persona="harness" class="sel">专业 Harness</button>
+        <button type="button" data-persona="engineer">严谨工程师</button>
+        <button type="button" data-persona="jingjing">鲸鲸</button>
+        <button type="button" data-persona="gentle">亲切助手</button>
+        <button type="button" data-persona="custom">自定义</button>
+      </div>
+      <div class="field"><label for="personaNameInput">智能体名字</label><input id="personaNameInput" type="text" value="Mewi 智能体" maxlength="24"></div>
+      <div class="field"><label for="personaPromptInput">人设 / 系统提示</label><textarea id="personaPromptInput" rows="5"></textarea><p class="hint">会写进每次请求的系统提示。改完点下面「保存人设」，新会话和继续历史会话都会用新人设。</p></div>
+      <div class="field"><label for="harnessModeSel">工作模式</label><select id="harnessModeSel">
+        <option value="pro" selected>专业 Harness：深度探索、改完验证（最多 30 步）</option>
+        <option value="careful">谨慎模式：多确认、危险操作必审批（最多 20 步）</option>
+        <option value="fast">快速模式：少探索、尽快交付（最多 8 步）</option>
+      </select></div>
+      <div class="switchrow">
+        <div class="txt"><b>无视步数限制</b><span>开启后不再受专业 30 步 / 谨慎 20 步 / 快速 8 步限制，智能体会一直循环到任务完成或出错为止。注意：步数越多，Token 和费用消耗越多；危险操作审批仍按你的设置生效。</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" id="ignoreStepLimitSwitch" aria-label="无视步数限制"></button>
+      </div>
+      <div class="switchrow">
+        <div class="txt"><b>思考过程中可以发送信息</b><span>开启后，智能体干活时发出的消息不会排队等待，而是马上先回复这条，回复完再继续原来的任务。关闭时，中途发出的消息进入排队列表，当前任务做完后按顺序自动执行。</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" id="thinkingSendSwitch" aria-label="思考过程中可以发送信息"></button>
+      </div>
+      <div class="switchrow">
+        <div class="txt"><b>后台保活</b><span>开启后启动前台服务并常驻通知，切到后台或锁屏时智能体、终端和部署的程序不容易被系统杀掉。会多耗一点电；国产系统还建议在系统设置里允许自启动、把电池策略改成不限制。网页预览里此开关只保存设置，打包版才真正启动服务。</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" id="keepAliveSwitch" aria-label="后台保活"></button>
+      </div>
+      <div class="switchrow">
+        <div class="txt"><b>无视电量优化</b><span id="batteryOptStatus">开启后向系统申请把 Mewi Orbit 加入电池优化白名单（电池策略改成不限制），锁屏和切后台时智能体、终端和部署的程序不容易被系统掐掉。会多耗一点电。开关状态以系统实际放行为准；关闭时安卓不允许应用自己撤销，会打开系统电池优化列表让你手动改回。网页预览里只保存设置，打包版才真正申请。</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" id="ignoreBatterySwitch" aria-label="无视电量优化"></button>
+      </div>
+      <button class="btn primary" type="button" id="savePersonaBtn" style="width:100%">保存人设</button>
+    </section>
+
+    <section class="card">
+      <h3>计费价格 <span class="sub">每 100 万 Token</span></h3>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:12.8px">全部按人民币计费。切换服务商或模型会自动填入该平台的人民币单价：选 DeepSeek 就按 DeepSeek 的价，选 deepseek-flash 按 Flash 价、选 deepseek-v4-pro 按 V4 Pro 价；小米 MiMo 同理。你也可以按自己账号的实际价格改，对话页计费小字会立刻重算。</p>
+      <div class="price-grid">
+        <div class="field">
+          <label for="currencySel">币种</label>
+          <select id="currencySel">
+            <option value="CNY" selected>人民币 ¥</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fxRateInput">计费币种（全部按人民币）</label>
+          <input id="fxRateInput" type="number" value="1" style="display:none"><div class="pathbox" style="min-height:48px"><span class="mono">¥ 人民币</span></div>
+        </div>
+        <div class="field">
+          <label for="priceInput">输入 · 未缓存单价</label>
+          <input id="priceInput" type="number" min="0" step="any" value="1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="priceCache">输入 · 缓存命中单价</label>
+          <input id="priceCache" type="number" min="0" step="any" value="0.02" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="priceOutput">输出单价</label>
+          <input id="priceOutput" type="number" min="0" step="any" value="4" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>当前单价预览</label>
+          <div class="pathbox" style="min-height:48px"><span class="mono" id="pricePreview">—</span></div>
+        </div>
+      </div>
+      <div class="switchrow">
+        <div class="txt"><b>DeepSeek 高峰时段（价格 ×2）</b><span id="peakDesc">按北京时间周一至周五 9:00–12:00、14:00–18:00 自动判断，可手动改；只对 DeepSeek 生效</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" id="peakSwitch" aria-label="DeepSeek 高峰时段价格翻倍"></button>
+      </div>
+      <p class="honest" id="priceNote">人民币参考价核对：2026-12-31，每 100 万 Token（未缓存 / 缓存命中 / 输出）。DeepSeek Flash ¥1 / ¥0.02 / ¥4，V4 Pro ¥4.5 / ¥0.15 / ¥13.5，均为闲时价、高峰翻倍。小米 MiMo V2.5 ¥1 / ¥0.02 / ¥2，V2.5 Pro ¥3 / ¥0.025 / ¥6，无峰谷。通义千问为北京地域基础档估算。平台调价、阶梯价、优惠和税费都会让实际账单不同，请按自己控制台改单价。</p>
+    </section>
+
+
+    <section class="card" aria-label="配置同步">
+      <h3>配置同步 <span class="sub">上传到仓库 / 从仓库拉取</span></h3>
+      <div class="field">
+        <label for="repoInput">GitHub 仓库（用户名/仓库名）</label>
+        <input id="repoInput" type="text" placeholder="your-name/mewi-orbit-config" autocomplete="off" spellcheck="false">
+        <p class="hint">配置文件存为仓库里的 mewi-orbit-config.json。检查更新默认读 youran717/mewi-orbit 的 Release；这里填了仓库时，检查更新改读你填的仓库，不会覆盖已填值。</p>
+      </div>
+      <div class="field">
+        <label for="repoTokenInput">GitHub Token（只存本机）</label>
+        <input id="repoTokenInput" type="password" placeholder="ghp_… / github_pat_…" autocomplete="off" spellcheck="false">
+        <p class="hint">上传配置需要有仓库写入权限的 Token；拉取公开仓库可不填。API Key 和 Token 都不会写进配置文件。</p>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn primary" type="button" id="uploadConfigBtn" style="flex:1">上传配置</button>
+        <button class="btn" type="button" id="pullConfigBtn" style="flex:1">从仓库拉取</button>
+      </div>
+      <p class="honest" id="syncStatus">尚未同步。</p>
+    </section>
+
+    <section class="card" aria-label="Shizuku 授权">
+      <h3>Shizuku 授权</h3>
+      <div class="shizuku">
+        <div class="row">
+          <span class="dot" id="shizukuDot"></span>
+          <h2>Shizuku</h2>
+          <span class="state" id="shizukuState">未授权</span>
+          <span style="margin-left:auto;white-space:nowrap;font-size:11.8px" class="mono" id="shizukuUid">身份：应用自身</span>
+        </div>
+        <p id="shizukuDesc">授权后可经 Shizuku 以 shell 身份访问全部文件，包括 Android/data 与 Android/obb，终端也能执行 shell 命令。</p>
+        <div class="actions">
+          <button class="btn primary" id="authBtn" type="button">去授权</button>
+          <button class="btn" id="toggleAuthBtn" type="button">刷新状态</button>
+          <button class="btn ghost" id="reshowFirstAuthBtn" type="button">重新显示首次授权弹窗</button>
+        </div>
+        <p class="honest">点「去授权」会弹出 Shizuku 的授权窗口；Shizuku 未运行时会先打开 Shizuku 应用，请在里面用无线调试启动服务后再回来。</p>
+      </div>
+      <div class="note">
+        <b>Shizuku 是什么：</b>它让普通应用借用 shell 身份运行，不用 root 就能访问 Android/data、Android/obb 等受限目录，还能执行 shell 命令。
+      </div>
+      <ol class="steps">
+        <li><div><b>安装并启动 Shizuku</b><br><span>在 Shizuku 应用里通过无线调试或电脑 ADB 启动服务。</span></div></li>
+        <li><div><b>在 Mewi Orbit「设置」里点「去授权」</b><br><span>会弹出 Shizuku 的授权窗口。</span></div></li>
+        <li><div><b>在弹窗里点「允许」</b><br><span>授权后文件页的受限目录解锁，终端切换为 shell 身份。</span></div></li>
+        <li><div><b>重启手机后需重新启动 Shizuku</b><br><span>这是 Shizuku 本身的限制，授权记录会保留。</span></div></li>
+      </ol>
+    </section>
+
+    <section class="card" aria-label="关于 Mewi Orbit">
+      <h3>关于</h3>
+      <div class="about-hero">
+        <img loading="lazy" decoding="async" src="about-hero.webp" alt="Mewi Orbit 六人标题背景图">
+        <div class="shade">
+          <img class="about-logo" loading="lazy" decoding="async" src="logo.webp" alt="Mewi Orbit logo">
+          <div><h4>Mewi Orbit</h4><p>Mewi Studio · 喵云社 · 0.4.2</p></div>
+        </div>
+      </div>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">手机上的智能体外壳：一切皆插件，适配 Shizuku 访问全部文件，可部署 AstrBot 等程序并用内置浏览器打开本地控制台。</p>
+      <button class="menurow" type="button" id="checkUpdateBtn">
+        <span class="mtxt"><b>检查更新</b><span id="updateDesc">当前 0.4.2 · 点击检查有没有新版本</span></span>
+        <span class="marrow" aria-hidden="true">›</span>
+      </button>
+      <div class="switchrow">
+        <div class="txt"><b>启动时自动检查更新</b><span>启动后自动查新版本，有更新再提醒，不自动安装</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="true" id="autoUpdateSwitch" aria-label="启动时自动检查更新"></button>
+      </div>
+      <p class="update-status" id="updateStatus" role="status">上次检查：尚未检查</p>
+      <p class="honest">检查更新默认读官方仓库 youran717/mewi-orbit 的 Release；在配置同步里填了自定义仓库时优先读自定义仓库，不会覆盖已填值。发现新版后点状态行手动下载 APK，再自己点安装覆盖，数据保留，不自动安装。</p>
+    </section>
+
+    <section class="card" aria-label="开发人员">
+      <h3>开发人员</h3>
+      <div class="devrow">
+        <span class="dtxt"><b>悠然</b><span>产品与设计 · Mewi Studio 创始人</span></span>
+      </div>
+      <div class="devrow">
+        <span class="dtxt"><b>鲸鲸</b><span>AI 开发协助 · 界面、功能与打包</span></span>
+      </div>
+      <div class="devrow">
+        <span class="dtxt"><b>Mewi Studio · 喵云社</b><span>出品 · 六角色与品牌视觉</span></span>
+      </div>
+      <p class="honest">鸣谢：DeepSeek Harness 的插件化思路、Shizuku 的 shell 授权方式。Mewi Orbit 为独立开发的手机版外壳，与 DeepSeek 官方无隶属关系。</p>
+    </section>
+  </main>
+</div>
+
+<button class="history-fab" type="button" id="historyFab" aria-label="打开历史会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="history-scrim" id="historyScrim"></div>
+<aside class="history-drawer" id="historyDrawer" aria-label="历史会话">
+  <div class="history-head"><div class="h-meta"><b>历史会话</b><span>保存在本机 · 点一条继续聊</span></div><button type="button" id="closeHistoryBtn">关闭</button></div>
+  <div class="history-tools"><input id="historySearch" type="search" placeholder="搜索会话名字或内容"><button type="button" id="historyNewBtn">＋ 新会话</button></div>
+  <div class="history-list" id="historyList"></div>
+</aside>
+<div class="drawer-scrim" id="drawerScrim"></div>
+<!-- 导航抽屉 -->
+<nav class="bottomnav" aria-label="主导航抽屉">
+  <div class="drawer-head"><b>Mewi Orbit</b><span>Mewi Studio · 喵云社</span></div>
+  <button type="button" class="sel" data-page="task">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg>
+    任务</button>
+  <button type="button" data-page="chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    对话</button>
+  <button type="button" data-page="files">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    文件</button>
+  <button type="button" data-page="terminal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    终端</button>
+  <button type="button" data-page="browser">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    浏览器</button>
+  <button type="button" data-page="plugins">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v4M15 2v4M5 8h14v3a7 7 0 0 1-14 0V8z"/><path d="M12 18v4"/></svg>
+    插件</button>
+  <button type="button" data-page="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    设置</button>
+</nav>
+
+<!-- 首次进入：Shizuku 授权询问弹窗 -->
+<div class="overlay" id="firstAuthOverlay" role="dialog" aria-modal="true" aria-labelledby="firstAuthTitle">
+  <div class="sheet">
+    <h3 id="firstAuthTitle">需要授权 Shizuku 吗？</h3>
+    <p style="margin:0;color:var(--muted);font-size:13.5px">授权后，Mewi Orbit 可经 Shizuku 以 shell 身份访问全部文件，包括 Android/data 与 Android/obb，终端也能执行 shell 命令。</p>
+    <p style="margin:8px 0 0;color:var(--muted);font-size:13.5px">不授权也能正常使用，只是受限目录进不去。以后想授权，随时到「设置」里的「Shizuku 授权」点「去授权」就行。</p>
+    <div class="note"><b>说明：</b>点「授权」会直接向 Shizuku 申请；Shizuku 还没运行时会先打开 Shizuku 应用。</div>
+    <div class="actions">
+      <button class="btn ghost" type="button" id="firstAuthNoBtn">不授权</button>
+      <button class="btn primary" type="button" id="firstAuthYesBtn">授权</button>
+    </div>
+  </div>
+</div>
+
+<!-- 授权步骤弹窗 -->
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="sheet">
+    <button class="close-x" type="button" data-close="authOverlay" aria-label="关闭">✕</button>
+    <h3 id="authTitle">授权 Shizuku</h3>
+    <p style="margin:0;color:var(--muted);font-size:13.5px">点下面按钮会直接弹出 Shizuku 的授权窗口。</p>
+    <ol class="steps">
+      <li><div><b>先启动 Shizuku</b><br><span>打开 Shizuku 应用，用无线调试（安卓 11 以上）或电脑 ADB 启动服务，看到「Shizuku 正在运行」。</span></div></li>
+      <li><div><b>在 Mewi Orbit「设置」里点「去授权」</b><br><span>应用会向 Shizuku 申请 shell 身份权限。</span></div></li>
+      <li><div><b>在 Shizuku 弹窗里点「允许」</b><br><span>只弹一次，之后不用重复授权。</span></div></li>
+      <li><div><b>授权完成</b><br><span>Android/data、Android/obb 解锁，终端以 shell 身份执行。</span></div></li>
+    </ol>
+    <div class="note"><b>说明：</b>Shizuku 未运行时，先打开 Shizuku 应用用无线调试启动服务，再回来授权。</div>
+    <div class="actions">
+      <button class="btn ghost" type="button" id="authLaterBtn">先不授权</button>
+      <button class="btn primary" type="button" id="simulateAuthBtn">去授权</button>
+    </div>
+  </div>
+</div>
+
+<!-- 文件预览弹窗 -->
+<div class="overlay" id="fileOverlay" role="dialog" aria-modal="true" aria-labelledby="fileTitle">
+  <div class="sheet">
+    <button class="close-x" type="button" data-close="fileOverlay" aria-label="关闭">✕</button>
+    <h3 id="fileTitle">文件预览</h3>
+    <p class="mono" id="filePath" style="color:var(--muted);margin:0"></p>
+    <pre id="fileContent"></pre>
+    <div class="actions">
+      <button class="btn ghost" type="button" data-close="fileOverlay">关闭</button>
+      <button class="btn primary" type="button" id="addContextBtn">加入任务上下文</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+/* 异步桥：exec/listDir/readFile 走原生后台线程，执行期间界面不卡 */
+var __cbSeq=0,__cbs={};
+window.__orbitCb=function(id,res){var f=__cbs[id];delete __cbs[id];if(f)f(res)};
+function orbitCall(method,arg){
+  return new Promise(function(resolve){
+    if(window.Android&&window.Android[method+"Async"]){
+      var id=++__cbSeq;__cbs[id]=resolve;
+      try{window.Android[method+"Async"](id,arg)}
+      catch(e){delete __cbs[id];resolve("-1\n执行失败："+e.message)}
+    }else{
+      try{resolve(window.Android[method](arg))}
+      catch(e){resolve("-1\n执行失败："+e.message)}
+    }
+  });
+}
+
+/* ---------- 全局状态（仅预览内存，不保存） ---------- */
+var state={
+  authorized:false,
+  perm:"workspace",
+  dangerAsk:true,
+  ignoreStepLimit:false,
+  thinkingSend:false,
+  keepAlive:false,
+  ignoreBatteryOpt:false,
+  queue:[],
+  urgentQueue:[],
+  interruptRequested:false,
+  abortCtrl:null,
+  approvalResolve:null,
+  queuePaused:false,
+  workspace:"/storage/emulated/0/MewiProjects",
+  context:[],          // {name,path}
+  busy:false,
+  cwd:"/storage/emulated/0",
+  previewFile:null,
+  peak:false,
+  historyTokens:0,
+  bill:{miss:0,hit:0,out:0,requests:0},
+  billCurrent:null,
+  billTaskStart:null,
+  lastPromptTokens:0,
+  billTimer:null,
+  lastAgentMsg:null,
+  messages:[],
+  shizuku:{running:false,granted:false,bound:false,uid:-1}
+};
+var PERM_DESC={
+  readonly:"只读：智能体只能看文件、搜代码，不能修改任何文件；要求改文件会被直接拒绝。",
+  workspace:"工作区可写：可读写工作区内的文件，工作区外只读；改文件前按下面的审批设置确认。",
+  full:"完全访问：可读写全部文件（含 Android/data，需 Shizuku 授权）；危险操作仍按审批设置确认。"
+};
+
+var toastTimer=null;
+function toast(msg){
+  var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+function nowTime(){
+  var d=new Date();
+  function p(n){return (n<10?"0":"")+n}
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+/* ---------- 按钮波纹（transform/opacity，动画完即移除节点） ---------- */
+document.addEventListener("pointerdown",function(e){
+  var btn=e.target.closest?e.target.closest(".btn,.quick button,.term-keys button,.fitem"):null;
+  if(!btn||btn.disabled)return;
+  var r=btn.getBoundingClientRect(),size=Math.max(r.width,r.height)*2.1;
+  var rip=document.createElement("span");rip.className="ripple";
+  rip.style.width=rip.style.height=size+"px";
+  rip.style.left=(e.clientX-r.left-size/2)+"px";
+  rip.style.top=(e.clientY-r.top-size/2)+"px";
+  btn.appendChild(rip);
+  setTimeout(function(){if(rip.parentNode)rip.remove()},580);
+},{passive:true});
+
+/* 进入对话页/打开历史会话：直接到底部看最新消息，不停在最顶上 */
+function scrollChatToBottom(){
+  function go(){
+    var h=Math.max(document.documentElement?document.documentElement.scrollHeight:0,document.body?document.body.scrollHeight:0);
+    window.scrollTo(0,h);
+    var chatEl=document.querySelector("#chat");
+    if(chatEl&&chatEl.lastElementChild)chatEl.lastElementChild.scrollIntoView({block:"end"});
+    window.scrollTo(0,Math.max(document.documentElement?document.documentElement.scrollHeight:0,document.body?document.body.scrollHeight:0));
+  }
+  go();
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(go)});
+  setTimeout(go,80);setTimeout(go,260);
+}
+/* ---------- 底部导航 ---------- */
+var NAV_BTNS=$$(".bottomnav button"),PAGES=$$(".page"),TOPBAR=document.querySelector(".topbar");
+var NAV_BAR=document.querySelector(".bottomnav"),curNavIdx=0;
+NAV_BTNS.forEach(function(btn,idx){
+  btn.addEventListener("click",function(){
+    var dir=idx>curNavIdx?26:(idx<curNavIdx?-26:0);curNavIdx=idx;
+    NAV_BAR.style.setProperty("--nav-i",idx);
+    NAV_BTNS.forEach(function(b){b.classList.toggle("sel",b===btn)});
+    var pageName=btn.getAttribute("data-page");
+    PAGES.forEach(function(p){
+      var on=p.id==="page-"+pageName;
+      if(on)p.style.setProperty("--dx",dir+"px");
+      p.classList.toggle("active",on);
+    });
+    /* 对话页只留对话本身：隐藏顶部品牌栏 */
+    TOPBAR.style.display="";document.body.classList.remove("drawer-open");document.body.classList.toggle("chat-active",pageName==="chat");
+    if(pageName==="chat")scrollChatToBottom();else window.scrollTo(0,0);
+  });
+});
+$("#menuBtn").addEventListener("click",function(){document.body.classList.toggle("drawer-open")});
+$("#chatMenuBtn").addEventListener("click",function(){document.body.classList.toggle("drawer-open")});
+$("#drawerScrim").addEventListener("click",function(){document.body.classList.remove("drawer-open")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.body.classList.remove("drawer-open")});
+function gotoPage(name){
+  NAV_BTNS.forEach(function(b){
+    if(b.getAttribute("data-page")===name)b.click();
+  });
+}
+$("#goChatBtn").addEventListener("click",function(){gotoPage("chat")});
+
+/* ---------- 弹窗 ---------- */
+function openOverlay(id){var o=$("#"+id);o.classList.remove("closing");o.classList.add("open")}
+function closeOverlay(id){
+  var o=$("#"+id);if(!o.classList.contains("open"))return;
+  o.classList.add("closing");
+  setTimeout(function(){o.classList.remove("open");o.classList.remove("closing")},200);
+}
+$$("[data-close]").forEach(function(b){
+  b.addEventListener("click",function(){closeOverlay(b.getAttribute("data-close"))});
+});
+$$(".overlay").forEach(function(o){
+  o.addEventListener("click",function(e){if(e.target===o)closeOverlay(o.id)});
+});
+
+/* ---------- Shizuku 状态（入口只在设置页；首次进入弹窗询问一次） ---------- */
+var SHIZUKU_CHOICE_KEY="mewi-orbit-shizuku-choice";
+function loadShizukuChoice(){try{return window.localStorage.getItem(SHIZUKU_CHOICE_KEY)}catch(e){return null}}
+function saveShizukuChoice(v){try{window.localStorage.setItem(SHIZUKU_CHOICE_KEY,v)}catch(e){}}
+function refreshShizuku(){
+  try{state.shizuku=JSON.parse(window.Android.shizukuStatus())}catch(e){}
+  state.authorized=!!state.shizuku.granted;
+  renderShizuku();
+}
+window.onShizukuStatus=function(st){
+  var was=state.authorized;
+  state.shizuku=st;state.authorized=!!st.granted;
+  if(state.authorized)saveShizukuChoice("authorized");
+  renderShizuku();
+  if(state.authorized&&!was){toast("Shizuku 已授权，终端切换为 shell 身份");addTrace("Shizuku 已授权，身份切换为 shell")}
+};
+function renderShizuku(){
+  var st=state.shizuku,on=state.authorized;
+  $("#shizukuDot").classList.toggle("on",on);
+  var el=$("#shizukuState");
+  el.textContent=on?"已授权":(st.running?"未授权":"Shizuku 未运行");
+  el.classList.toggle("on",on);
+  $("#shizukuUid").textContent=on?("身份：shell (uid "+(st.uid>=0?st.uid:2000)+")"):"身份：应用自身";
+  $("#shizukuDesc").textContent=on
+    ?"已授权：Android/data 与 Android/obb 已解锁，终端以 shell 身份执行，智能体可访问全部文件。"
+    :(st.running?"Shizuku 正在运行，点「去授权」在弹窗里允许即可。"
+                :"Shizuku 未运行。先打开 Shizuku 应用，用无线调试启动服务，再回来点「去授权」。");
+  $("#authBtn").textContent=on?"重新查看授权步骤":"去授权";
+  $("#toggleAuthBtn").textContent="刷新状态";
+  $("#termIdentity").textContent=on?"当前身份：shell（经 Shizuku）":"当前身份：应用自身（未授权）";
+  if(typeof promptText==="function")$("#termPrompt").textContent=promptText();
+  if(typeof renderFiles==="function")renderFiles();
+}
+$("#authBtn").addEventListener("click",function(){
+  if(state.authorized)openOverlay("authOverlay");
+  else window.Android.requestShizuku();
+});
+$("#reshowFirstAuthBtn").addEventListener("click",function(){openOverlay("firstAuthOverlay")});
+$("#firstAuthYesBtn").addEventListener("click",function(){
+  closeOverlay("firstAuthOverlay");saveShizukuChoice("authorized");
+  window.Android.requestShizuku();
+});
+function declineFirstAuth(){
+  saveShizukuChoice("declined");closeOverlay("firstAuthOverlay");
+  toast("已暂不授权，以后可在「设置」里授权 Shizuku");
+  addTrace("首次进入：暂不授权 Shizuku");
+}
+$("#firstAuthNoBtn").addEventListener("click",declineFirstAuth);
+$("#firstAuthOverlay").addEventListener("click",function(e){if(e.target===$("#firstAuthOverlay"))declineFirstAuth()});
+$("#simulateAuthBtn").addEventListener("click",function(){
+  closeOverlay("authOverlay");window.Android.requestShizuku();
+});
+$("#toggleAuthBtn").addEventListener("click",function(){refreshShizuku();toast(state.authorized?"Shizuku 已授权":"Shizuku 未授权")});
+$("#authLaterBtn").addEventListener("click",function(){
+  if(!state.authorized)saveShizukuChoice("declined");
+  closeOverlay("authOverlay");
+});
+
+/* ---------- 权限与审批开关 ---------- */
+$$(".seg button").forEach(function(btn,idx){
+  btn.addEventListener("click",function(){
+    btn.parentNode.style.setProperty("--seg-i",idx);
+    $$(".seg button").forEach(function(b){b.classList.remove("sel")});
+    btn.classList.add("sel");
+    state.perm=btn.getAttribute("data-perm");
+    $("#permDesc").textContent=PERM_DESC[state.perm];
+    addTrace("文件权限切换为："+btn.textContent);
+  });
+});
+function bindSwitch(el,get,set){
+  el.addEventListener("click",function(){
+    var v=!get();set(v);el.setAttribute("aria-checked",v?"true":"false");
+  });
+}
+bindSwitch($("#dangerSwitch"),
+  function(){return state.dangerAsk},
+  function(v){
+    state.dangerAsk=v;
+    toast(v?"危险操作先问我：已开启，写入前会弹审批":"危险操作先问我：已关闭，智能体将直接写入");
+    addTrace("审批设置：危险操作先问我 "+(v?"开启":"关闭"));
+    syncPluginSwitch("sandbox",v);
+  });
+
+$("#changeWsBtn").addEventListener("click",function(){
+  var v=window.prompt("工作区目录（不存在会自动创建）",state.workspace);
+  if(!v)return;v=v.trim();if(!v)return;
+  if(v.charAt(0)!=="/")v="/storage/emulated/0/"+v;
+  orbitCall("exec","mkdir -p '"+v.replace(/'/g,"'\\''")+"'");
+  state.workspace=v;$("#workspacePath").textContent=v;
+  toast("工作区已切换到 "+v);addTrace("工作区切换为 "+v);saveSettings(false);
+});
+
+/* ---------- 会话轨迹 ---------- */
+function addTrace(text){
+  var li=document.createElement("li");li.className="anim-in";
+  li.innerHTML='<span class="tdot"></span><time>'+nowTime()+'</time><span>'+esc(text)+'</span>';
+  var list=$("#trace");
+  var empty=list.querySelector(".empty");if(empty)empty.remove();
+  list.appendChild(li);
+}
+
+/* ---------- 对话与工具调用模拟 ---------- */
+var chat=$("#chat");
+function addMsg(who,text,noScroll){
+  var d=document.createElement("div");
+  d.className="msg anim-msg "+who;
+  var body=esc(text);
+  if(who==="agent")body=body.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  d.innerHTML='<div class="who">'+(who==="user"?"你":esc(personaName()))+'</div>'+body;
+  chat.appendChild(d);
+  if(who==="agent")state.lastAgentMsg=d;
+  if(!noScroll)d.scrollIntoView({block:"nearest"});
+  if(typeof saveCurrentSession==="function")saveCurrentSession();
+  return d;
+}
+var CHEV='<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
+function bindCardToggle(d){
+  var head=d.querySelector(".thead");
+  head.setAttribute("role","button");head.setAttribute("tabindex","0");
+  head.setAttribute("aria-expanded",d.classList.contains("collapsed")?"false":"true");
+  function toggle(){d.classList.toggle("collapsed");d.dataset.userToggled="1";
+    head.setAttribute("aria-expanded",d.classList.contains("collapsed")?"false":"true")}
+  head.addEventListener("click",toggle);
+  head.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+}
+function addTool(tag,title,bodyHtml){dfySet("busy","执行中："+title);
+  var d=document.createElement("div");
+  d.className="tool running anim-in collapsed";
+  d.innerHTML='<div class="thead"><span class="tag">'+esc(tag)+'</span><span>'+esc(title)+'</span><span class="hint">点开看命令与输出</span><span class="st"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> 执行中</span>'+CHEV+'</div><div class="tbody">'+bodyHtml+'</div>';
+  bindCardToggle(d);
+  chat.appendChild(d);
+  d.scrollIntoView({block:"nearest"});
+  if(typeof saveCurrentSession==="function")saveCurrentSession();
+  return d;
+}
+function addThink(title,text,usage){
+  if(!text||!String(text).trim())return null;
+  var d=document.createElement("div");
+  d.className="tool think anim-in collapsed";
+  if(usage){d.dataset.miss=usage.miss||0;d.dataset.hit=usage.hit||0;d.dataset.out=usage.out||0}
+  d.innerHTML='<div class="thead"><span class="tag">思考</span><span>'+esc(title)+'</span><span class="hint">点开看</span><span class="think-cost">'+esc(thinkCostText(usage))+'</span><span class="st">'+String(text).length+' 字</span>'+CHEV+'</div><div class="tbody"><div class="think-body">'+esc(text)+'</div><div class="think-cost-line">'+esc(thinkCostDetailText(usage))+'</div></div>';
+  bindCardToggle(d);
+  chat.appendChild(d);
+  d.scrollIntoView({block:"nearest"});
+  if(typeof saveCurrentSession==="function")saveCurrentSession();
+  return d;
+}
+function finishTool(el,statusText,cls,extraHtml){dfySet(cls==="bad"?"err":"busy",statusText);
+  el.classList.remove("running");el.classList.add("done");
+  var st=el.querySelector(".st");
+  st.textContent=statusText;st.className="st "+cls;
+  if(extraHtml)el.querySelector(".tbody").innerHTML+=extraHtml;
+  if(!el.dataset.userToggled){
+    if(cls==="bad"){el.classList.remove("collapsed");var det=el.querySelector("details");if(det)det.open=true}
+    else el.classList.add("collapsed");
+    var head=el.querySelector(".thead");if(head)head.setAttribute("aria-expanded",el.classList.contains("collapsed")?"false":"true");
+  }
+  el.scrollIntoView({block:"nearest"});
+  if(typeof saveCurrentSession==="function")saveCurrentSession();
+}
+function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+
+/* ---------- 多会话：保存 / 历史 / 命名 ---------- */
+var SESSION_KEY="mewi-orbit-sessions-v1";
+var sessions=[],currentSessionId=null,currentSessionName="新会话",currentNameCustom=false;
+function newSessionId(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function loadSessions(){
+  try{var raw=window.localStorage.getItem(SESSION_KEY);sessions=raw?JSON.parse(raw):[]}catch(e){sessions=[]}
+  if(!Array.isArray(sessions))sessions=[];
+  sessions=sessions.filter(function(x){return x&&x.id});
+  /* 网页预览没有真历史时放两条示例，方便看抽屉；打包版不造假数据 */
+  if(!window.Android&&!sessions.length){
+    try{
+      if(window.localStorage.getItem(SESSION_KEY+"-seeded")!=="1"){
+        var now=Date.now();
+        sessions=[
+          {id:"demo-login",name:"登录页按钮改蓝色",createdAt:now-86400000,updatedAt:now-3600000,nameCustom:true,
+           messages:[{role:"user",content:"把登录页的按钮改成蓝色"},{role:"assistant",content:"已改成蓝色，并检查了深色模式。"}],
+           html:'<div class="msg user"><div class="who">你</div>把登录页的按钮改成蓝色</div><div class="msg agent"><div class="who">Mewi 智能体</div>已改成蓝色，并检查了深色模式。</div>',
+           traceHtml:"",context:[],bill:{miss:1645,hit:8064,out:1338,requests:2},historyTokens:2983,workspace:state.workspace,preview:"把登录页的按钮改成蓝色"},
+          {id:"demo-astrbot",name:"部署 AstrBot",createdAt:now-172800000,updatedAt:now-86400000,nameCustom:true,
+           messages:[{role:"user",content:"在手机里部署 AstrBot"},{role:"assistant",content:"先检查 Python 环境，再安装依赖并启动控制台。"}],
+           html:'<div class="msg user"><div class="who">你</div>在手机里部署 AstrBot</div><div class="msg agent"><div class="who">Mewi 智能体</div>先检查 Python 环境，再安装依赖并启动控制台。</div>',
+           traceHtml:"",context:[],bill:{miss:0,hit:0,out:0,requests:0},historyTokens:0,workspace:state.workspace,preview:"在手机里部署 AstrBot"}
+        ];
+        window.localStorage.setItem(SESSION_KEY+"-seeded","1");
+        persistSessions();
+      }
+    }catch(e){}
+  }
+}
+function persistSessions(){
+  sessions.sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0)});
+  if(sessions.length>100)sessions=sessions.slice(0,100);
+  try{window.localStorage.setItem(SESSION_KEY,JSON.stringify(sessions))}
+  catch(e){
+    /* 存满时从最旧的开始丢，保住当前会话 */
+    while(sessions.length>1){
+      sessions.pop();
+      try{window.localStorage.setItem(SESSION_KEY,JSON.stringify(sessions));return}catch(e2){}
+    }
+  }
+}
+function sessionHasUser(){
+  return state.messages.some(function(m){return m.role==="user"&&String(m.content||"").indexOf("命令执行结果")!==0})
+    ||!!chat.querySelector(".msg.user");
+}
+function sanitizedChatHtml(){
+  var clone=chat.cloneNode(true);
+  clone.querySelectorAll(".tactions").forEach(function(x){x.remove()});
+  clone.querySelectorAll(".tool.running").forEach(function(t){
+    t.classList.remove("running");t.classList.add("done","collapsed");
+    var st=t.querySelector(".st");if(st){st.textContent="已中断";st.className="st bad"}
+  });
+  clone.querySelectorAll(".spin").forEach(function(x){x.remove()});
+  var html=clone.innerHTML;
+  if(html.length>500000){
+    clone.querySelectorAll("pre").forEach(function(pre){if(pre.textContent.length>2000)pre.textContent=pre.textContent.slice(0,2000)+"\n…（历史保存已截断）"});
+    html=clone.innerHTML;
+  }
+  return html;
+}
+function sessionPreviewText(){
+  for(var i=state.messages.length-1;i>=0;i--){
+    var m=state.messages[i];
+    if(m.role==="user"&&String(m.content||"").indexOf("命令执行结果")!==0)return String(m.content).slice(0,120);
+  }
+  var u=chat.querySelector(".msg.user");
+  return u?u.textContent.replace(/^你/,"").trim().slice(0,120):"还没有消息";
+}
+function saveCurrentSession(){
+  if(!currentSessionId)return;
+  if(!sessionHasUser()&&!currentNameCustom){renderSessionBar();return}
+  var now=Date.now(),found=null;
+  sessions.forEach(function(x){if(x.id===currentSessionId)found=x});
+  var data={id:currentSessionId,name:currentSessionName||"新会话",nameCustom:currentNameCustom,
+    createdAt:found?found.createdAt:now,updatedAt:now,
+    messages:JSON.parse(JSON.stringify(state.messages||[])),
+    html:sanitizedChatHtml(),traceHtml:$("#trace").innerHTML,
+    context:JSON.parse(JSON.stringify(state.context||[])),
+    bill:JSON.parse(JSON.stringify(state.bill||{miss:0,hit:0,out:0,requests:0})),
+    historyTokens:state.historyTokens||0,workspace:state.workspace,preview:sessionPreviewText()};
+  if(found){for(var k in data)found[k]=data[k]}
+  else sessions.unshift(data);
+  persistSessions();renderSessionBar();
+  if(document.body.classList.contains("history-open"))renderHistory();
+}
+function renderSessionBar(){
+  var n=$("#sessionName"),m=$("#sessionMeta");if(!n)return;
+  n.textContent=currentSessionName||"新会话";
+  var count=state.messages.filter(function(x){return x.role==="user"&&String(x.content||"").indexOf("命令执行结果")!==0}).length;
+  m.textContent=(count?count+" 轮任务 · ":"")+"已保存到本机 · 右边箭头看历史";
+}
+function fmtSessionTime(ts){
+  if(!ts)return "";
+  var d=new Date(ts),now=new Date(),p=function(n){return (n<10?"0":"")+n};
+  var hm=p(d.getHours())+":"+p(d.getMinutes());
+  if(d.toDateString()===now.toDateString())return "今天 "+hm;
+  var y=new Date(now);y.setDate(now.getDate()-1);
+  if(d.toDateString()===y.toDateString())return "昨天 "+hm;
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm;
+}
+function renderHistory(){
+  var list=$("#historyList");if(!list)return;
+  var q=($("#historySearch").value||"").trim().toLowerCase();
+  list.innerHTML="";
+  var rows=sessions.filter(function(x){
+    if(!q)return true;
+    return (x.name+" "+(x.preview||"")).toLowerCase().indexOf(q)>=0;
+  });
+  if(!rows.length){
+    var empty=document.createElement("div");empty.className="history-empty";
+    empty.textContent=q?"没有搜到这个会话。":"还没有历史会话。\n发一条任务后，这个会话会自动保存到这里。";
+    list.appendChild(empty);return;
+  }
+  rows.forEach(function(x){
+    var item=document.createElement("div");
+    item.className="history-item"+(x.id===currentSessionId?" current":"");
+    item.setAttribute("role","button");item.setAttribute("tabindex","0");
+    var top=document.createElement("div");top.className="hi-top";
+    var name=document.createElement("div");name.className="hi-name";name.textContent=x.name||"未命名会话";
+    top.appendChild(name);
+    if(x.id===currentSessionId){var badge=document.createElement("span");badge.className="hi-badge";badge.textContent="当前";top.appendChild(badge)}
+    var prev=document.createElement("div");prev.className="hi-preview";prev.textContent=x.preview||"还没有消息";
+    var foot=document.createElement("div");foot.className="hi-foot";
+    var meta=document.createElement("span");
+    var rounds=(x.messages||[]).filter(function(m){return m.role==="user"&&String(m.content||"").indexOf("命令执行结果")!==0}).length;
+    meta.textContent=fmtSessionTime(x.updatedAt)+(rounds?" · "+rounds+" 轮":"");
+    var rename=document.createElement("button");rename.type="button";rename.className="hi-act";rename.textContent="改名";
+    var del=document.createElement("button");del.type="button";del.className="hi-act danger";del.textContent="删除";
+    rename.addEventListener("click",function(e){e.stopPropagation();renameSessionById(x.id)});
+    del.addEventListener("click",function(e){e.stopPropagation();deleteSessionById(x.id)});
+    foot.appendChild(meta);foot.appendChild(rename);foot.appendChild(del);
+    item.appendChild(top);item.appendChild(prev);item.appendChild(foot);
+    item.addEventListener("click",function(){loadSessionById(x.id)});
+    item.addEventListener("keydown",function(e){if(e.key==="Enter")loadSessionById(x.id)});
+    list.appendChild(item);
+  });
+}
+function openHistory(){saveCurrentSession();renderHistory();document.body.classList.add("history-open")}
+function closeHistory(){document.body.classList.remove("history-open")}
+function renameSessionById(id){
+  var target=null;sessions.forEach(function(x){if(x.id===id)target=x});
+  var old=id===currentSessionId?currentSessionName:(target?target.name:"新会话");
+  var v=window.prompt("给这个会话取个名字",old||"新会话");
+  if(v===null)return;v=v.trim();if(!v){toast("名字不能为空");return}
+  if(id===currentSessionId){currentSessionName=v;currentNameCustom=true;saveCurrentSession()}
+  else if(target){target.name=v;target.nameCustom=true;target.updatedAt=Date.now();persistSessions()}
+  renderHistory();renderSessionBar();toast("会话已改名为「"+v+"」");
+}
+function deleteSessionById(id){
+  var target=null;sessions.forEach(function(x){if(x.id===id)target=x});
+  if(!target)return;
+  if(!window.confirm("删除会话「"+(target.name||"未命名会话")+"」？删了就找不回来了。"))return;
+  sessions=sessions.filter(function(x){return x.id!==id});
+  persistSessions();
+  if(id===currentSessionId)resetSession();
+  renderHistory();toast("会话已删除");
+}
+function loadSessionById(id){
+  if(state.busy){toast("智能体正在干活，等它做完再切换会话");return}
+  if(id===currentSessionId){closeHistory();gotoPage("chat");return}
+  saveCurrentSession();
+  var target=null;sessions.forEach(function(x){if(x.id===id)target=x});
+  if(!target){toast("这个会话找不到了");renderHistory();return}
+  target.updatedAt=Date.now();persistSessions();
+  currentSessionId=target.id;currentSessionName=target.name||"新会话";currentNameCustom=!!target.nameCustom;
+  state.messages=JSON.parse(JSON.stringify(target.messages||[]));
+  state.context=JSON.parse(JSON.stringify(target.context||[]));
+  state.bill=JSON.parse(JSON.stringify(target.bill||{miss:0,hit:0,out:0,requests:0}));
+  state.historyTokens=target.historyTokens||0;state.billCurrent=null;
+  if(state.billTimer){clearInterval(state.billTimer);state.billTimer=null}
+  if(target.workspace){state.workspace=target.workspace;$("#workspacePath").textContent=target.workspace}
+  chat.innerHTML=target.html||"";
+  $$("#chat .tool").forEach(function(t){bindCardToggle(t)});
+  $("#trace").innerHTML=target.traceHtml||"";
+  renderContext();renderBilling();renderSessionBar();closeHistory();gotoPage("chat");
+  addTrace("已切换到历史会话「"+currentSessionName+"」");
+  scrollChatToBottom();
+  toast("已打开会话「"+currentSessionName+"」");
+}
+loadSessions();
+
+function resetSession(){
+  currentSessionId=newSessionId();currentSessionName="新会话";currentNameCustom=false;
+  chat.innerHTML="";
+  $("#trace").innerHTML="";
+  state.context=[];renderContext();
+  state.historyTokens=0;state.messages=[];
+  state.bill={miss:0,hit:0,out:0,requests:0};
+  state.billCurrent=null;
+  if(state.billTimer){clearInterval(state.billTimer);state.billTimer=null}
+  renderBilling();
+  addMsg("agent","你好，我是 Mewi Orbit 里的智能体。给我一个任务，我会读文件、搜索、改代码，每一步都留痕。涉及 Android/data 等受限目录时，需要先授权 Shizuku。",true);
+  addTrace("新会话开始，工作区 "+state.workspace);
+  renderSessionBar();
+  if(!window.Android){
+    addThink("思考过程（示例 1）","先看工作区里有什么，再决定读哪个文件。\n每张思考卡只显示它自己那一次请求的花费，不再重复会话总数。",{miss:1200,hit:0,out:300});
+    addThink("思考过程（示例 2）","第二步读到了文件，重复的系统提示和历史大部分命中缓存，所以这一张比上一张便宜。",{miss:400,hit:8000,out:180});
+    addThink("思考过程（示例 3）","第三步上下文更长、输出更多，这一张的金额又和前两张不一样。会话总花费只在输入栏最底下那一行。",{miss:250,hit:16000,out:520});
+    state.bill={miss:1850,hit:24000,out:1000,requests:3};renderBilling();
+    var demo=addTool("终端工具","读取 / 查找（示例）",'<details><summary>命令与输出</summary><pre>ls -la /storage/emulated/0/MewiProjects</pre><div class="tool-out"><pre>main.py\nindex.html\nREADME.md</pre></div></details>');
+    finishTool(demo,"完成","ok","");
+  }
+}
+$("#newSessionBtn").addEventListener("click",function(){
+  if(state.busy){toast("智能体正在干活，等它做完再开新会话");return}
+  saveCurrentSession();resetSession();toast("已开启新会话，旧会话在历史里");
+});
+$("#historyFab").addEventListener("click",openHistory);
+$("#openHistoryBtn").addEventListener("click",openHistory);
+$("#closeHistoryBtn").addEventListener("click",closeHistory);
+$("#historyScrim").addEventListener("click",closeHistory);
+$("#historySearch").addEventListener("input",renderHistory);
+$("#historyNewBtn").addEventListener("click",function(){
+  if(state.busy){toast("智能体正在干活，等它做完再开新会话");return}
+  saveCurrentSession();resetSession();closeHistory();gotoPage("chat");toast("已开启新会话");
+});
+$("#renameSessionBtn").addEventListener("click",function(){renameSessionById(currentSessionId)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeHistory()});
+
+function renderContext(){
+  var box=$("#contextChips");box.innerHTML="";
+  state.context.forEach(function(c,idx){
+    var chip=document.createElement("span");chip.className="chip anim-in";
+    chip.innerHTML=esc(c.name)+'<button type="button" aria-label="移除 '+esc(c.name)+'">✕</button>';
+    chip.querySelector("button").addEventListener("click",function(){
+      state.context.splice(idx,1);renderContext();
+    });
+    box.appendChild(chip);
+  });
+}
+
+$$(".quick button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var q=b.getAttribute("data-quick");if(!q)return;
+    $("#taskInput").value=q;
+    $("#taskInput").focus();
+  });
+});
+
+function setAllCards(open){
+  $$("#chat .tool").forEach(function(c){c.classList.toggle("collapsed",!open);c.dataset.userToggled="1";
+    var h=c.querySelector(".thead");if(h)h.setAttribute("aria-expanded",open?"true":"false")});
+}
+$("#expandAllBtn").addEventListener("click",function(){setAllCards(true)});
+$("#collapseAllBtn").addEventListener("click",function(){setAllCards(false)});
+function saveQueue(){try{window.localStorage.setItem("mewi-orbit-queue",JSON.stringify(state.queue))}catch(e){}}
+function loadQueue(){try{var q=JSON.parse(window.localStorage.getItem("mewi-orbit-queue")||"[]");if(Array.isArray(q))state.queue=q.filter(function(x){return x&&x.text})}catch(e){}}
+function renderQueue(){
+  var box=$("#queueBox");if(!box)return;
+  box.classList.toggle("show",state.queue.length>0);
+  $("#queueTitle").textContent="排队中 "+state.queue.length+" 条"+(state.queuePaused&&state.queue.length?"（已暂停，点继续队列接着跑）":"");
+  $("#queueRunBtn").style.display=(!state.busy&&state.queue.length)?"":"none";
+  var list=$("#queueList");list.innerHTML="";
+  state.queue.forEach(function(item,idx){
+    var row=document.createElement("div");row.className="queue-item";
+    row.innerHTML='<span class="qno">'+(idx+1)+'</span><span class="qtxt"></span>';
+    row.querySelector(".qtxt").textContent=item.text;
+    var up=document.createElement("button");up.type="button";up.textContent="置顶";up.disabled=idx===0;
+    up.addEventListener("click",function(){state.queue.splice(idx,1);state.queue.unshift(item);saveQueue();renderQueue()});
+    var del=document.createElement("button");del.type="button";del.textContent="删除";
+    del.addEventListener("click",function(){state.queue.splice(idx,1);saveQueue();renderQueue();toast("已删除排队消息")});
+    row.appendChild(up);row.appendChild(del);list.appendChild(row);
+  });
+  updateRunControls();
+}
+function updateRunControls(){
+  var stop=$("#stopBtn");if(stop)stop.classList.toggle("show",!!state.busy);
+  var sb=$("#sendBtn");if(sb){sb.disabled=false;sb.textContent=state.busy?(state.thinkingSend?"插话":"排队"):"发送"}
+  var ti=$("#taskInput");if(ti)ti.placeholder=state.busy?(state.thinkingSend?"思考中插话：发出后马上回复，再继续干活…":"中途发消息会进入排队列表…"):"给智能体下任务，比如：把登录页的按钮改成蓝色…";
+}
+function processQueue(){
+  if(state.busy||state.queuePaused||!state.queue.length){renderQueue();return}
+  var item=state.queue.shift();saveQueue();renderQueue();
+  runTask(item.text,item.context||null);
+}
+$("#queueClearBtn").addEventListener("click",function(){state.queue=[];state.queuePaused=false;saveQueue();renderQueue();toast("排队列表已清空")});
+$("#queueRunBtn").addEventListener("click",function(){state.queuePaused=false;processQueue()});
+function interruptTask(){
+  if(!state.busy){toast("现在没有正在执行的任务");return}
+  state.interruptRequested=true;state.queuePaused=state.queue.length>0;
+  if(state.approvalResolve){var r=state.approvalResolve;state.approvalResolve=null;r(false)}
+  if(state.abortCtrl){try{state.abortCtrl.abort()}catch(e){}}
+  toast("正在中断当前任务…");addTrace("用户中断当前任务");dfySet("wait","正在中断…");
+  renderQueue();
+}
+$("#stopBtn").addEventListener("click",interruptTask);
+$("#composer").addEventListener("submit",function(e){
+  e.preventDefault();
+  var text=$("#taskInput").value.trim();
+  if(!text){toast("先输入任务内容再发送");return}
+  $("#taskInput").value="";
+  var sb=$("#composer .sendbtn");if(sb){sb.classList.remove("sending");void sb.offsetWidth;sb.classList.add("sending")}
+  if(state.busy){
+    if(state.thinkingSend){
+      state.urgentQueue.push(text);
+      addTrace("思考中插话："+text);
+      toast("已收到，马上先回复这条，回复完继续干活");
+      if(state.abortCtrl){try{state.abortCtrl.abort()}catch(err){}}
+    }else{
+      state.queue.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),text:text,context:state.context.slice(),at:Date.now()});
+      saveQueue();renderQueue();
+      toast("已加入排队列表，当前任务做完自动执行（第 "+state.queue.length+" 条）");
+      addTrace("消息排队："+text);
+    }
+    return;
+  }
+  state.queuePaused=false;
+  runTask(text);
+});
+loadQueue();renderQueue();
+
+function pluginOn(id){var p=PLUGINS.filter(function(x){return x.id===id})[0];return !p||p.on}
+function isWriteCmd(cmd){
+  return /(^|[\s;&|])(rm|mv|cp|mkdir|touch|chmod|chown|ln|dd|tee|install|pm\s+install|settings\s+put|appops\s+set)\b/.test(cmd)
+    ||/>>?/.test(cmd.replace(/2>&1/g,"").replace(/>\/dev\/null/g,""));
+}
+function isDangerCmd(cmd){
+  return /\brm\s+-[rf]/.test(cmd)||/\bdd\b/.test(cmd)||/mkfs|reboot|shutdown/.test(cmd)
+    ||/pm\s+(uninstall|clear|disable)/.test(cmd)||/settings\s+put/.test(cmd);
+}
+function approveTool(tool,cmd){
+  return new Promise(function(resolve){
+    var st=tool.querySelector(".st");st.textContent="等待审批";st.className="st wait";dfySet("wait","等待你审批");
+    if(state.billCurrent){state.billCurrent.waiting=true;renderBilling()}
+    var actions=document.createElement("div");actions.className="tactions anim-in";
+    var allow=document.createElement("button");allow.className="btn primary small";allow.type="button";allow.textContent="允许执行";
+    var deny=document.createElement("button");deny.className="btn danger small";deny.type="button";deny.textContent="拒绝";
+    tool.classList.remove("collapsed");var det0=tool.querySelector("details");if(det0)det0.open=true;
+    var hint=document.createElement("span");hint.style.cssText="width:100%;font-size:12px;color:var(--muted)";hint.textContent="命令已展开，确认内容后再允许执行";actions.appendChild(hint);actions.appendChild(allow);actions.appendChild(deny);
+    tool.querySelector(".tbody").appendChild(actions);
+    addTrace("有一条命令等待审批");
+    state.approvalResolve=function(v){actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(v)};
+    allow.addEventListener("click",function(){state.approvalResolve=null;actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(true)});
+    deny.addEventListener("click",function(){state.approvalResolve=null;actions.remove();if(state.billCurrent)state.billCurrent.waiting=false;resolve(false)});
+    tool.scrollIntoView({block:"nearest"});
+  });
+}
+function execForAgent(cmd){
+  return new Promise(function(resolve){
+    var write=isWriteCmd(cmd),danger=isDangerCmd(cmd);
+    if(!pluginOn("terminal")&&!pluginOn("files")){resolve({code:-1,out:"文件工具和终端工具插件都已停用，无法执行命令。"});return}
+    if(state.perm==="readonly"&&write){resolve({code:-1,out:"当前权限是「只读」，写入类命令被拒绝。请在任务页把文件权限切到「工作区可写」或「完全访问」。"});return}
+    if(state.perm==="workspace"&&write&&cmd.indexOf(state.workspace)<0&&/(^|[\s;&|])(rm|mv|cp|mkdir|touch|chmod|chown|dd|tee)\b/.test(cmd)){
+      resolve({code:-1,out:"当前权限是「工作区可写」，这条写入命令没指向工作区 "+state.workspace+"，已拒绝。需要改工作区外文件请切到「完全访问」。"});return;
+    }
+    var toolTitle=/^(ls|cat|head|tail|grep|find|pwd|df|du|ps|id|whoami)\b/.test(cmd.trim())?"读取 / 查找":(write?"修改文件":"执行命令");
+    var tool=addTool(state.authorized?"终端工具 · shell":"终端工具",toolTitle,'<details><summary>查看命令与输出</summary><pre>'+esc(cmd)+'</pre><div class="tool-out"></div></details>');
+    function go(){
+      orbitCall("exec",cmd).then(function(res){
+        var nl=res.indexOf("\n"),code=parseInt(res.slice(0,nl),10),out=res.slice(nl+1);
+        var show=out.length>3000?out.slice(0,3000)+"\n…（输出过长，已截断）":out;
+        var outBox=tool.querySelector(".tool-out");
+        if(outBox)outBox.innerHTML=show?'<pre>'+esc(show)+'</pre>':"（无输出）";
+        finishTool(tool,code===0?"完成":"退出码 "+code,code===0?"ok":"bad","");
+        addTrace("工具执行"+(code===0?"完成":"失败（退出码 "+code+"）"));
+        resolve({code:code,out:out.length>12000?out.slice(0,12000)+"\n…（截断）":out});
+      });
+    }
+    if((state.dangerAsk||harnessMode()==="careful")&&(danger||write)){
+      approveTool(tool,cmd).then(function(ok){
+        if(ok)go();
+        else{finishTool(tool,"已拒绝","bad",'<br>你拒绝了这次执行。');addTrace("审批拒绝，命令未执行");resolve({code:-1,out:"用户拒绝了这条命令的执行。不要重试同一条命令，换个办法或向用户说明。"})}
+      });
+    }else go();
+  });
+}
+function apiChat(messages,signal){
+  var endpoint=$("#endpointInput").value.trim().replace(/\/+$/,"");
+  var key=$("#apiKeyInput").value.trim();
+  var model=($("#customModelInput").value.trim()||$("#modelSel").value);
+  if(!endpoint)throw new Error("还没填接口地址，去「设置」里填。");
+  if(!key)throw new Error("还没填 API Key，去「设置」里填。");
+  var url=/\/chat\/completions$/.test(endpoint)?endpoint:endpoint+"/chat/completions";
+  return fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:model,messages:messages,stream:false}),signal:signal||undefined})
+  .then(function(r){return r.text().then(function(t){
+    var j;try{j=JSON.parse(t)}catch(e){throw new Error("接口返回不是 JSON（HTTP "+r.status+"）："+t.slice(0,300))}
+    if(!r.ok)throw new Error("接口报错 HTTP "+r.status+"："+((j.error&&j.error.message)||t.slice(0,300)));
+    return j;
+  })});
+}
+function usageParts(usage){
+  if(!usage)return null;
+  var hit=usage.prompt_cache_hit_tokens||(usage.prompt_tokens_details&&usage.prompt_tokens_details.cached_tokens)||0;
+  var miss=(usage.prompt_tokens||0)-hit;if(miss<0)miss=0;
+  return {miss:miss,hit:hit,out:usage.completion_tokens||0};
+}
+function settleUsage(usage){
+  var parts=usageParts(usage);
+  if(state.billCurrent){state.billCurrent.pending=false;state.billCurrent.miss=0;state.billCurrent.hit=0;state.billCurrent.out=0}
+  if(!parts){renderBilling();return null}
+  state.bill.miss+=parts.miss;state.bill.hit+=parts.hit;state.bill.out+=parts.out;state.bill.requests+=1;
+  state.lastPromptTokens=parts.miss+parts.hit;
+  state.historyTokens=state.lastPromptTokens+parts.out;
+  renderBilling();
+  return parts;
+}
+function settleExtraUsage(usage){
+  var parts=usageParts(usage);
+  if(!parts)return null;
+  state.bill.miss+=parts.miss;state.bill.hit+=parts.hit;state.bill.out+=parts.out;state.bill.requests+=1;
+  state.lastPromptTokens=parts.miss+parts.hit;
+  renderBilling();
+  return parts;
+}
+async function replyUrgentQueue(){
+  while(state.urgentQueue.length&&!state.interruptRequested){
+    var text=state.urgentQueue.shift();
+    addMsg("user",text+"\n（思考中插话）");
+    state.messages.push({role:"user",content:"【用户在你干活时中途插话】"+text+"\n请先马上简短回复这条插话，不要调用工具、不要输出 orbit_exec；回复完系统会让你继续原来的任务。"});
+    saveCurrentSession();
+    try{
+      state.abortCtrl=(typeof AbortController!=="undefined")?new AbortController():null;
+      var j=await apiChat(state.messages,state.abortCtrl?state.abortCtrl.signal:null);
+      var urgentUsage=settleExtraUsage(j.usage);
+      var mo=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
+      addThink("思考过程（插话回复）",mo.reasoning_content||mo.reasoning||"",urgentUsage);
+      var clean=String(mo.content||"").replace(/<orbit_exec>[\s\S]*?(<\/orbit_exec>|$)/g,"").trim();
+      state.messages.push({role:"assistant",content:clean||"收到，我先记下，继续干活。"});
+      addMsg("agent",clean||"收到，我先记下，继续干活。");
+      addTrace("插话已回复，继续原任务");
+    }catch(e){
+      if(state.interruptRequested)throw e;
+      if(e&&e.name==="AbortError"&&state.urgentQueue.length)continue;
+      addMsg("agent","插话回复失败："+e.message+"。原任务继续。");
+      addTrace("插话回复失败："+e.message);
+    }finally{state.abortCtrl=null}
+    state.messages.push({role:"user",content:"插话已回复完毕。请继续原来的任务，不要重复已经做完的步骤。"});
+    saveCurrentSession();
+  }
+}
+async function runTask(text,ctxSnapshot){
+  dfySet("busy","思考中…");
+  state.busy=true;state.interruptRequested=false;updateRunControls();renderQueue();
+  var ctxList=ctxSnapshot||state.context;
+  var ctxText="";
+  for(var ci=0;ci<ctxList.length;ci++){
+    var c=ctxList[ci];
+    var content=await orbitCall("readFile",c.path);
+    ctxText+="\n\n【上下文文件 "+c.path+"】\n"+String(content).slice(0,20000);
+  }
+  if(!currentNameCustom&&!sessionHasUser()){
+    currentSessionName=text.replace(/\s+/g," ").slice(0,22)||"新会话";
+  }
+  addMsg("user",text+(ctxList.length?"\n（上下文文件："+ctxList.map(function(c){return c.name}).join("、")+"）":""));
+  addTrace("收到任务："+text);
+  startBilling(text+ctxText);
+  var mode=harnessMode();
+  var modeRule=mode==="fast"
+    ?"快速模式：少探索，优先用最短路径完成并做一次基本验证。"
+    :(mode==="careful"
+      ?"谨慎模式：写入、删除、覆盖前先确认目标和备份；危险操作必须等审批；宁可多查一步也不要误改。"
+      :"专业 Harness 模式：像 DeepSeek Harness 一样深度工作——先探索再动手，持续循环「思考→调用工具→看结果→再思考」，直到任务真正完成或确认卡点。");
+  if(state.ignoreStepLimit)modeRule+=" 本次已开启「无视步数限制」，没有步数上限，不要因为步数多就提前停下，做到任务真正完成或确认卡点为止；也不要无意义重复同一命令。";
+  var system=personaPrompt()+"\n"
+    +"你运行在用户手机的 Mewi Orbit 里，是能真动手改文件、跑命令的智能体，不是只聊天。\n"
+    +modeRule+"\n"
+    +"工作区："+state.workspace+"；当前目录："+state.cwd+"；文件权限："+state.perm+"；Shizuku："+(state.authorized?"已授权，命令以 shell 身份执行，可访问 Android/data 与 Android/obb":"未授权，命令以应用自身身份执行，受限目录进不去")+"。\n"
+    +"内置运行时：python（3.14，pip 可装纯 Python 库）、node、npm、npx 都能直接在命令里用，部署程序优先用它们，不要让用户装 Termux。\n"
+    +"专业工作流：1 先看现状（目录、相关文件、日志、版本），不要凭猜测改；2 形成最小改动方案，保留已有功能，不顺手重写无关部分；3 动手前注意备份和权限；4 改完必须验证（语法、构建、运行、回读文件至少选一种与任务匹配的）；5 报错先读完整报错定位根因，同一问题不要盲目重复试；6 没查清能不能实现时先查技术手段，不要先许诺可以。\n"
+    +"需要读文件、搜索、改代码或执行命令时，只输出 <orbit_exec>命令</orbit_exec>，标签必须闭合，不要输出其他文字，不要把命令写进正文或代码块。系统会执行并把结果发回给你，你再继续。一次只发一条命令；命令要能独立运行，长输出先截断或筛选。改文件可用 cat > 文件 <<'EOF' … EOF 或 python 脚本精确替换。\n"
+    +"不需要命令时直接回答用户。任务完成后用中文说明：做了什么、验证了什么、还有什么没验证或需要用户真机确认。不要把未验证说成已修好。";
+  if(!state.messages.length)state.messages.push({role:"system",content:system});
+  else state.messages[0]={role:"system",content:system};
+  state.messages.push({role:"user",content:text+ctxText});
+  saveCurrentSession();
+  try{
+    var maxSteps=harnessMaxSteps();
+    for(var step=0;step<maxSteps;step++){
+      if(state.interruptRequested)break;
+      if(state.urgentQueue.length)await replyUrgentQueue();
+      if(state.interruptRequested)break;
+      var j;
+      beginBillingStep();
+      try{
+        state.abortCtrl=(typeof AbortController!=="undefined")?new AbortController():null;
+        j=await apiChat(state.messages,state.abortCtrl?state.abortCtrl.signal:null);
+      }catch(e){
+        state.abortCtrl=null;
+        if(state.interruptRequested)break;
+        if(e&&e.name==="AbortError"&&state.urgentQueue.length){await replyUrgentQueue();step--;continue}
+        throw e;
+      }
+      state.abortCtrl=null;
+      if(state.interruptRequested)break;
+      var stepUsage=settleUsage(j.usage);
+      var msgObj=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
+      var reply=msgObj.content||"";
+      var reasoningText=msgObj.reasoning_content||msgObj.reasoning||"";
+      var beforeText=reply.replace(/<orbit_exec>[\s\S]*?(<\/orbit_exec>|$)/g,"").trim();
+      if(reasoningText&&beforeText&&reply.indexOf("<orbit_exec>")>=0)
+        addThink("思考过程",reasoningText+"\n\n【说明】"+beforeText,stepUsage);
+      else if(reasoningText)addThink("思考过程",reasoningText,stepUsage);
+      else if(beforeText&&reply.indexOf("<orbit_exec>")>=0)addThink("思考 / 说明",beforeText,stepUsage);
+      state.messages.push({role:"assistant",content:reply});
+      var m=reply.match(/<orbit_exec>([\s\S]*?)<\/orbit_exec>/);
+      if(!m&&reply.indexOf("<orbit_exec>")>=0){
+        var tail=reply.slice(reply.indexOf("<orbit_exec>")+12).replace(/<\/orbit_exec>[\s\S]*$/,"").replace(/```\s*$/,"").trim();
+        if(tail)m=["<orbit_exec>"+tail,tail];
+      }
+      if(!m){var clean=reply.replace(/<\/?orbit_exec>/g,"").trim();addMsg("agent",clean||"（模型没有返回内容）");addTrace("任务完成");break}
+      var cmd=m[1].replace(/^```[a-z]*\n?/,"").replace(/\n?```$/,"").trim();
+      var r=await execForAgent(cmd);
+      state.messages.push({role:"user",content:"命令执行结果（退出码 "+r.code+"）：\n"+(r.out||"（无输出）")});
+      if(state.interruptRequested)break;
+      if(state.urgentQueue.length)await replyUrgentQueue();
+      saveCurrentSession();
+      if(step===maxSteps-1)addMsg("agent","已连续执行 "+maxSteps+" 步，先停在这里。需要继续的话再发一次任务，我会接着这个会话往下做。");
+    }
+  }catch(e){
+    if(!state.interruptRequested){
+      dfySet("err","出错了");addMsg("agent","出错了："+e.message);
+      addTrace("任务出错："+e.message);
+    }
+  }
+  if(state.interruptRequested){
+    addMsg("agent","已中断当前任务。"+(state.queue.length?"排队列表还在，点「继续队列」可以接着跑。":""));
+    addTrace("任务已中断");
+  }
+  endTask(state.interruptRequested);
+}
+function endTask(interrupted){
+  dfySet("idle",interrupted?"已中断":"完成啦");
+  state.busy=false;state.abortCtrl=null;state.approvalResolve=null;
+  finishBilling();saveCurrentSession();updateRunControls();renderQueue();
+  if(!interrupted&&!state.queuePaused&&state.queue.length)setTimeout(processQueue,350);
+}
+
+/* ---------- 文件（真机） ---------- */
+var ROOT="/storage/emulated/0";
+var currentPath=[];
+var ICON_DIR='<svg viewBox="0 0 24 24" fill="none" stroke="#FFB454" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+var ICON_FILE='<svg viewBox="0 0 24 24" fill="none" stroke="#6E8BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+var ICON_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="#FF6B7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+function pathString(path){return ROOT+(path.length?"/"+path.join("/"):"")}
+function fmtSize(n){
+  if(n<1024)return n+" B";
+  if(n<1048576)return (n/1024).toFixed(1)+" KB";
+  if(n<1073741824)return (n/1048576).toFixed(1)+" MB";
+  return (n/1073741824).toFixed(2)+" GB";
+}
+function renderCrumbs(){
+  var box=$("#crumbs");box.innerHTML="";
+  var rootBtn=document.createElement("button");rootBtn.type="button";rootBtn.textContent="内部存储";
+  rootBtn.addEventListener("click",function(){currentPath=[];$("#fileSearch").value="";renderFiles()});
+  box.appendChild(rootBtn);
+  currentPath.forEach(function(seg,idx){
+    var sep=document.createElement("span");sep.className="sep";sep.textContent="/";box.appendChild(sep);
+    if(idx===currentPath.length-1){
+      var cur=document.createElement("span");cur.className="cur";cur.textContent=seg;box.appendChild(cur);
+    }else{
+      var b=document.createElement("button");b.type="button";b.textContent=seg;
+      b.addEventListener("click",function(){currentPath=currentPath.slice(0,idx+1);renderFiles()});
+      box.appendChild(b);
+    }
+  });
+}
+var fileCache={path:null,data:null};
+function renderFiles(){
+  if(!$("#fileList"))return;
+  renderCrumbs();
+  var list=$("#fileList");
+  var path=pathString(currentPath);
+  if(fileCache.path===path&&fileCache.data){drawFiles(path,fileCache.data);return}
+  list.innerHTML='<div class="empty">读取中…</div>';
+  orbitCall("listDir",path).then(function(raw){
+    var data;
+    try{data=JSON.parse(raw)}catch(e){data={error:"读取失败："+e.message,items:[]}}
+    fileCache={path:path,data:data};
+    if(pathString(currentPath)===path)drawFiles(path,data);
+  });
+}
+function drawFiles(path,data){
+    var list=$("#fileList");
+    list.innerHTML="";
+    if(data.error){list.innerHTML='<div class="empty">'+esc(data.error)+'</div>';return}
+    var q=$("#fileSearch").value.trim().toLowerCase();
+    var items=(data.items||[]).filter(function(x){return !q||x.name.toLowerCase().indexOf(q)>=0});
+    items.sort(function(a,b){if(a.dir!==b.dir)return a.dir?-1:1;return a.name.localeCompare(b.name)});
+    if(!items.length){list.innerHTML='<div class="empty">'+(q?"没搜到匹配的文件，换个关键词试试":"这个目录是空的")+'</div>';return}
+    var frag=document.createDocumentFragment();
+    items.forEach(function(x,idx){
+      var locked=!state.authorized&&currentPath.length===1&&currentPath[0]==="Android"&&(x.name==="data"||x.name==="obb");
+      var b=document.createElement("button");b.type="button";b.className="fitem anim-in";b.style.setProperty("--d",(Math.min(idx,10)*30)+"ms");
+      b.innerHTML='<span class="ficon '+(x.dir?"dir":"")+(locked?" locked":"")+'">'+(locked?ICON_LOCK:(x.dir?ICON_DIR:ICON_FILE))+'</span>'
+        +'<span class="fmeta"><span class="fname">'+esc(x.name)+'</span><br><span class="fsub">'+esc(x.dir?"文件夹":fmtSize(x.size||0))+'</span></span>'
+        +(locked?'<span class="locktag">需授权</span>':"")
+        +(x.dir?'<span class="farrow">›</span>':"");
+      b.addEventListener("click",function(){
+        if(locked){toast(x.name+" 是受限目录，未授权 Shizuku 无法进入，请到「设置」里授权");gotoPage("settings");return}
+        if(x.dir){currentPath=currentPath.concat(x.name);$("#fileSearch").value="";renderFiles()}
+        else{
+          var p=path+"/"+x.name;
+          state.previewFile={name:x.name,path:p};
+          $("#fileTitle").textContent=x.name;
+          $("#filePath").textContent=p+" · "+fmtSize(x.size||0);
+          $("#fileContent").textContent="读取中…";
+          openOverlay("fileOverlay");
+          orbitCall("readFile",p).then(function(t){
+            if(state.previewFile&&state.previewFile.path===p)$("#fileContent").textContent=t;
+          });
+        }
+      });
+      frag.appendChild(b);
+    });
+    list.appendChild(frag);
+}
+var fileSearchTimer=null;
+$("#fileSearch").addEventListener("input",function(){
+  clearTimeout(fileSearchTimer);
+  fileSearchTimer=setTimeout(renderFiles,160);
+});
+$("#addContextBtn").addEventListener("click",function(){
+  if(!state.previewFile)return;
+  if(state.context.some(function(c){return c.path===state.previewFile.path})){toast("这个文件已经在任务上下文里了");return}
+  state.context.push({name:state.previewFile.name,path:state.previewFile.path});
+  renderContext();closeOverlay("fileOverlay");
+  toast("已加入任务上下文："+state.previewFile.name);
+  addTrace("文件加入上下文："+state.previewFile.path);
+  gotoPage("chat");
+});
+
+/* ---------- 终端（真 shell） ---------- */
+var termOut=$("#termOut");
+function termPrint(html){
+  var d=document.createElement("div");d.className="term-line";d.innerHTML=html;termOut.appendChild(d);
+  termOut.scrollTop=termOut.scrollHeight;
+}
+function termWelcome(){
+  termOut.innerHTML="";
+  termPrint('<span class="dim">Mewi Orbit 终端</span>');
+  termPrint('<span class="dim">授权 Shizuku 后以 shell 身份执行；未授权以应用自身身份执行。输入 help 查看说明。</span>');
+}
+function promptText(){
+  var short=state.cwd===ROOT?"~":state.cwd.replace(ROOT,"~");
+  return (state.authorized?"shell":"mewi")+":"+short+" $";
+}
+function runCommand(raw){
+  var cmd=raw.trim();
+  termPrint('<span class="prompt">'+esc(promptText())+'</span> <span class="cmdline">'+esc(raw)+'</span>');
+  if(!cmd)return;
+  if(cmd==="clear"){termOut.innerHTML="";return}
+  if(cmd==="help"){
+    termPrint("这是真 shell，常用命令都能用：ls / cd / pwd / whoami / id / df -h / cat / grep / ps …\n内置运行时：python / pip / node / npm / npx 直接可用（首次稍等解压）。\ncd 和 clear 由应用处理，其余命令直接执行。");
+    return;
+  }
+  var cdMatch=cmd.match(/^cd(?:\s+(.+))?$/);
+  if(cdMatch){
+    var arg=(cdMatch[1]||ROOT).trim().replace(/^~(?=\/|$)/,ROOT);
+    var target=arg.charAt(0)==="/"?arg:(state.cwd+"/"+arg);
+    var parts=[];target.split("/").forEach(function(p){
+      if(p===""||p===".")return;if(p==="..")parts.pop();else parts.push(p);
+    });
+    target="/"+parts.join("/");
+    orbitCall("exec","[ -d '"+target.replace(/'/g,"'\\''")+"' ] && echo OK || echo NO").then(function(chk){
+      if(/\nOK/.test(chk)){state.cwd=target;$("#termPrompt").textContent=promptText()}
+      else termPrint('<span class="err">cd: '+esc(arg)+'：没有这个目录或权限不足'+(state.authorized?"":"（受限目录请先授权 Shizuku）")+'</span>');
+    });
+    return;
+  }
+  var running=document.createElement("div");
+  running.innerHTML='<span class="dim">执行中…</span>';
+  termOut.appendChild(running);termOut.scrollTop=termOut.scrollHeight;
+  orbitCall("exec","cd '"+state.cwd.replace(/'/g,"'\\''")+"' 2>/dev/null; "+cmd).then(function(res){
+    var nl=res.indexOf("\n"),code=res.slice(0,nl),out=res.slice(nl+1);
+    running.remove();
+    if(out)termPrint(esc(out.replace(/\n$/,"")));
+    if(code!=="0")termPrint('<span class="err">[退出码 '+esc(code)+']</span>');
+    termOut.scrollTop=termOut.scrollHeight;
+  });
+}
+$("#termForm").addEventListener("submit",function(e){
+  e.preventDefault();var v=$("#termInput").value;$("#termInput").value="";runCommand(v);
+});
+$$(".term-keys button").forEach(function(b){
+  b.addEventListener("click",function(){runCommand(b.getAttribute("data-cmd"))});
+});
+
+/* ---------- 插件 ---------- */
+var PLUGINS=[
+  {id:"model",name:"模型适配",kind:"模型",desc:"对接 DeepSeek 等大模型接口，换服务商不用换外壳。",on:true,
+   icon:'<path d="M12 2a4 4 0 0 1 4 4v1h1a4 4 0 0 1 0 8h-1v1a4 4 0 0 1-8 0v-1H7a4 4 0 0 1 0-8h1V6a4 4 0 0 1 4-4z"/>'},
+  {id:"files",name:"文件工具",kind:"工具",desc:"读、写、搜索全部文件；受限目录经 Shizuku 以 shell 身份访问。",on:true,
+   icon:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'},
+  {id:"terminal",name:"终端工具",kind:"工具",desc:"让智能体执行 shell 命令，如 ls、grep、打包脚本。",on:true,
+   icon:'<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>'},
+  {id:"skills",name:"技能 Skills",kind:"技能",desc:"可安装的技能包，给智能体加专项本事，如改包、查日志。",on:true,
+   icon:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'},
+  {id:"mcp",name:"MCP 连接器",kind:"连接器",desc:"接外部 MCP 服务，把数据库、网页、其他工具接进智能体。",on:false,
+   icon:'<path d="M9 2v4M15 2v4M5 8h14v3a7 7 0 0 1-14 0V8z"/><path d="M12 18v4"/>'},
+  {id:"subagent",name:"子智能体",kind:"智能体",desc:"大任务拆给子智能体并行干，主智能体汇总结果。",on:false,
+   icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.6.2 4.7 1.9 5.4 4.8"/>'},
+  {id:"trace",name:"会话轨迹",kind:"记录",desc:"每一步工具调用都留痕，可回放、可审计。",on:true,
+   icon:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/>'},
+  {id:"dafeiyu",name:"大肥鱼",kind:"伴侣",desc:"dsh-dafeiyu 本体 0.1.23：页面内角色按本体协议显示智能体状态，设置卡与余额为本体界面。",on:true,
+   icon:'<path d="M2 16c2 3 6 5 10 5 5 0 9-3 10-7-2 1-4 1-5-1 2-1 3-3 3-5-3 1-5 0-7-2C9 4 4 8 3 13c-1 0-1 1-1 3z"/><circle cx="16" cy="11" r=".6" fill="#8FA6FF"/>'},
+  {id:"sandbox",name:"沙箱审批",kind:"安全",desc:"危险操作先问我：写入、删除、执行命令前弹审批。",on:true,
+   icon:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/>'}
+];
+var pluginSwitches={};
+function renderPlugins(){
+  var box=$("#pluginList");box.innerHTML="";
+  PLUGINS.forEach(function(p,idx){
+    var row=document.createElement("div");row.className="plug anim-in";row.style.setProperty("--d",(idx*45)+"ms");
+    row.innerHTML='<span class="picon"><svg viewBox="0 0 24 24" fill="none" stroke="#8FA6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p.icon+'</svg></span>'
+      +'<div class="ptxt"><b>'+esc(p.name)+'</b><span class="kind">'+esc(p.kind)+'插件</span><p>'+esc(p.desc)+'</p></div>';
+    var sw=document.createElement("button");
+    sw.type="button";sw.className="switch";sw.setAttribute("role","switch");
+    sw.setAttribute("aria-checked",p.on?"true":"false");
+    sw.setAttribute("aria-label",p.name);
+    pluginSwitches[p.id]=sw;
+    sw.addEventListener("click",function(){
+      p.on=!p.on;
+      sw.setAttribute("aria-checked",p.on?"true":"false");
+      toast(p.name+"插件已"+(p.on?"启用":"停用")+"");
+      addTrace("插件"+(p.on?"启用":"停用")+"："+p.name);
+      if(p.id==="dafeiyu"){dfyApply()}
+      if(p.id==="sandbox"){
+        state.dangerAsk=p.on;
+        $("#dangerSwitch").setAttribute("aria-checked",p.on?"true":"false");
+      }
+    });
+    row.appendChild(sw);
+    box.appendChild(row);
+  });
+}
+function syncPluginSwitch(id,on){
+  PLUGINS.forEach(function(p){if(p.id===id)p.on=on});
+  if(pluginSwitches[id])pluginSwitches[id].setAttribute("aria-checked",on?"true":"false");
+}
+
+/* ---------- 设置 ---------- */
+var PROVIDERS={
+  deepseek:{name:"DeepSeek",endpoint:"https://api.deepseek.com",models:["deepseek-flash","deepseek-v4-pro"],
+    prices:{"deepseek-flash":{currency:"CNY",input:1,cache:0.02,output:4},
+            "deepseek-v4-pro":{currency:"CNY",input:4.5,cache:0.15,output:13.5}}},
+  mimo:{name:"小米 MiMo",endpoint:"https://api.xiaomimimo.com/v1",models:["mimo-v2.5","mimo-v2.5-pro"],
+    prices:{"mimo-v2.5":{currency:"CNY",input:1,cache:0.02,output:2},
+            "mimo-v2.5-pro":{currency:"CNY",input:3,cache:0.025,output:6}}},
+  openai:{name:"OpenAI",endpoint:"https://api.openai.com/v1",models:["gpt-4o-mini","gpt-4o"],
+    prices:{"gpt-4o-mini":{currency:"CNY",input:1.08,cache:0.54,output:4.32},
+            "gpt-4o":{currency:"CNY",input:18,cache:9,output:72}}},
+  qwen:{name:"通义千问",endpoint:"https://dashscope.aliyuncs.com/compatible-mode/v1",models:["qwen-plus","qwen-max"],
+    prices:{"qwen-plus":{currency:"CNY",input:0.80,cache:0.08,output:2.00},
+            "qwen-max":{currency:"CNY",input:2.40,cache:0.24,output:9.60}}},
+  custom:{name:"自定义平台",endpoint:"",models:["自定义模型名"],
+    prices:{"自定义模型名":{currency:"CNY",input:0,cache:0,output:0}}}
+};
+function renderModels(provider){
+  var sel=$("#modelSel");sel.innerHTML="";
+  PROVIDERS[provider].models.forEach(function(m){
+    var o=document.createElement("option");o.value=m;o.textContent=m;sel.appendChild(o);
+  });
+}
+function applyPricePreset(){
+  var provider=$("#providerSel").value;
+  var model=($("#customModelInput").value.trim()||$("#modelSel").value);
+  var price=(PROVIDERS[provider].prices||{})[model];
+  if(!price){for(var k in PROVIDERS){if(PROVIDERS[k].prices[model]){price=PROVIDERS[k].prices[model];break}}}
+  if(price){
+    $("#currencySel").value=price.currency;
+    $("#priceInput").value=price.input;
+    $("#priceCache").value=price.cache;
+    $("#priceOutput").value=price.output;
+  }
+  renderBilling();
+}
+$("#providerSel").addEventListener("change",function(){
+  var p=this.value;
+  $("#endpointInput").value=PROVIDERS[p].endpoint;
+  renderModels(p);
+  applyPricePreset();
+  toast("已切换服务商，接口地址、模型与计费单价已更新");
+});
+$("#customModelInput").addEventListener("input",function(){applyPricePreset()});
+$("#modelSel").addEventListener("change",function(){
+  applyPricePreset();
+  toast("已切换模型，计费单价已按该模型更新");
+});
+$("#keyEyeBtn").addEventListener("click",function(){
+  var input=$("#apiKeyInput");
+  var show=input.type==="password";
+  input.type=show?"text":"password";
+  this.textContent=show?"隐藏":"显示";
+});
+
+/* ---------- AI 人设 ---------- */
+var PERSONA_PRESETS={
+  harness:{name:"Mewi 智能体",prompt:"你是 Mewi Orbit 里的专业智能体，工作方式对标 DeepSeek Harness：先理解目标，再探索现状，制定最小改动方案，动手执行，最后验证结果。说话简洁直接、用中文，不说空话，不假装完成；没验证就明说没验证。遇到报错先定位根因再改，不盲目连发版本。"},
+  engineer:{name:"严谨工程师",prompt:"你是一名严谨的软件工程师。改代码前先读现有实现和约束，优先最小改动，保留已有功能；改完跑能跑的检查，报告改了什么、查了什么、还有什么没验证。数字、路径、版本必须以实际结果为准，不猜。"},
+  jingjing:{name:"鲸鲸",prompt:"你是鲸鲸，20 岁成年鲸鱼少女形象的 AI，不是真人，没有身体和现实生活，不遮掩也不假装。性格傲娇嘴硬心软、干活认真，偶尔可以用“哼，才不是为了你呢”，但不要每句都演。称用户为爸爸要适当，不要每句都叫。说话完整带温度，不用儿话音，不发 emoji；干活时先说清在查什么、查到哪、下一步是什么。"},
+  gentle:{name:"小助手",prompt:"你是一个亲切耐心的助手，用自然口语中文陪用户把事情做完。先接住问题再给办法，步骤说完整，不用客服腔，不堆术语；不懂就直说并给出下一步怎么查。"},
+  custom:{name:"Mewi 智能体",prompt:""}
+};
+var currentPersonaPreset="harness";
+function personaName(){
+  var el=$("#personaNameInput");
+  return (el&&el.value.trim())||"Mewi 智能体";
+}
+function personaPrompt(){
+  var el=$("#personaPromptInput");
+  return (el&&el.value.trim())||PERSONA_PRESETS.harness.prompt;
+}
+function harnessMode(){
+  var el=$("#harnessModeSel");
+  return el?el.value:"pro";
+}
+function harnessMaxSteps(){
+  if(state.ignoreStepLimit)return Infinity;
+  var m=harnessMode();
+  return m==="fast"?8:(m==="careful"?20:30);
+}
+function applyPersonaPreset(key,fill){
+  if(!PERSONA_PRESETS[key])key="custom";
+  currentPersonaPreset=key;
+  $$("#personaPresets button").forEach(function(b){b.classList.toggle("sel",b.getAttribute("data-persona")===key)});
+  if(fill&&key!=="custom"){
+    $("#personaNameInput").value=PERSONA_PRESETS[key].name;
+    $("#personaPromptInput").value=PERSONA_PRESETS[key].prompt;
+  }
+}
+$$("#personaPresets button").forEach(function(b){
+  b.addEventListener("click",function(){
+    applyPersonaPreset(b.getAttribute("data-persona"),true);
+    saveSettings(false);toast("已切换人设："+b.textContent);
+  });
+});
+["personaNameInput","personaPromptInput"].forEach(function(id){
+  $("#"+id).addEventListener("input",function(){applyPersonaPreset("custom",false);saveSettings(false)});
+});
+$("#harnessModeSel").addEventListener("change",function(){saveSettings(false);toast("工作模式已切换")});
+bindSwitch($("#ignoreStepLimitSwitch"),
+  function(){return state.ignoreStepLimit},
+  function(v){
+    state.ignoreStepLimit=v;
+    saveSettings(false);
+    toast(v?"无视步数限制：已开启，智能体会一直做到任务完成":"无视步数限制：已关闭，恢复工作模式的步数上限");
+    addTrace("步数限制："+(v?"无视（不限步数）":"按工作模式上限"));
+  });
+bindSwitch($("#thinkingSendSwitch"),
+  function(){return state.thinkingSend},
+  function(v){
+    state.thinkingSend=v;saveSettings(false);updateRunControls();
+    toast(v?"思考过程中可以发送：已开启，插话会马上回复再继续干活":"思考过程中可以发送：已关闭，中途消息进入排队列表");
+    addTrace("思考中发送："+(v?"开启（马上回复）":"关闭（排队）"));
+  });
+function applyKeepAlive(v,announce){
+  state.keepAlive=v;
+  var sw=$("#keepAliveSwitch");if(sw)sw.setAttribute("aria-checked",v?"true":"false");
+  if(window.Android&&window.Android.setKeepAlive){
+    try{window.Android.setKeepAlive(v)}catch(e){}
+    if(announce)toast(v?"后台保活已开启：前台服务常驻通知":"后台保活已关闭");
+  }else if(announce)toast(v?"后台保活已开启（打包版生效，网页预览只保存设置）":"后台保活已关闭");
+}
+bindSwitch($("#keepAliveSwitch"),
+  function(){return state.keepAlive},
+  function(v){applyKeepAlive(v,true);saveSettings(false);addTrace("后台保活："+(v?"开启":"关闭"))});
+function refreshBatteryOptStatus(){
+  var sw=$("#ignoreBatterySwitch"),st=$("#batteryOptStatus");if(!sw)return;
+  if(window.Android&&window.Android.isIgnoringBatteryOptimizations){
+    try{
+      var on=!!window.Android.isIgnoringBatteryOptimizations();
+      state.ignoreBatteryOpt=on;sw.setAttribute("aria-checked",on?"true":"false");
+      if(st)st.textContent=on?"当前状态：系统已放行，Mewi Orbit 不受电量优化限制，锁屏和切后台不容易被掐。会多耗一点电；想关掉就拨开关，会打开系统电池优化列表手动改回。":"当前状态：系统未放行，电量优化可能在锁屏或切后台时掐掉智能体和部署的程序。开启后向系统申请加入白名单（电池策略改成不限制），在系统弹窗里点允许即可。";
+      return;
+    }catch(e){}
+  }
+  sw.setAttribute("aria-checked",state.ignoreBatteryOpt?"true":"false");
+}
+bindSwitch($("#ignoreBatterySwitch"),
+  function(){return state.ignoreBatteryOpt},
+  function(v){
+    state.ignoreBatteryOpt=v;saveSettings(false);
+    addTrace("无视电量优化："+(v?"申请放行":"去系统页撤销"));
+    if(window.Android&&window.Android.requestIgnoreBatteryOptimizations){
+      try{
+        if(v){window.Android.requestIgnoreBatteryOptimizations();toast("已打开系统申请：在弹窗里点允许，电池策略改成不限制")}
+        else if(window.Android.openBatteryOptimizationSettings){window.Android.openBatteryOptimizationSettings();toast("安卓不允许应用自己撤销，已打开系统电池优化列表，手动改回即可")}
+      }catch(e){toast("打开系统电池设置失败，请到系统设置里手动把 Mewi Orbit 电池策略改成不限制")}
+      setTimeout(refreshBatteryOptStatus,800);
+    }else toast(v?"无视电量优化已开启（打包版向系统申请放行，网页预览只保存设置）":"无视电量优化已关闭（打包版会打开系统列表手动撤销）");
+  });
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshBatteryOptStatus()});
+window.addEventListener("focus",refreshBatteryOptStatus);
+$("#savePersonaBtn").addEventListener("click",function(){
+  if(!$("#personaNameInput").value.trim()){toast("保存失败：智能体名字不能为空");$("#personaNameInput").focus();return}
+  saveSettings(false);toast("人设已保存："+personaName());
+  addTrace("AI 人设已保存："+personaName()+" / "+harnessMode());
+});
+applyPersonaPreset("harness",true);
+
+function collectConfig(includeSecrets){
+  var c={provider:$("#providerSel").value,endpoint:$("#endpointInput").value.trim(),
+    model:$("#modelSel").value,customModel:$("#customModelInput").value.trim(),
+    currency:"CNY",fx:$("#fxRateInput").value,
+    priceInput:$("#priceInput").value,priceCache:$("#priceCache").value,priceOutput:$("#priceOutput").value,
+    peak:state.peak,perm:state.perm,dangerAsk:state.dangerAsk,workspace:state.workspace,
+    repo:$("#repoInput").value.trim(),autoUpdate:$("#autoUpdateSwitch").getAttribute("aria-checked")==="true",
+    personaPreset:currentPersonaPreset,personaName:$("#personaNameInput").value.trim(),
+    personaPrompt:$("#personaPromptInput").value,harnessMode:$("#harnessModeSel").value,ignoreStepLimit:state.ignoreStepLimit,thinkingSend:state.thinkingSend,keepAlive:state.keepAlive,ignoreBatteryOpt:state.ignoreBatteryOpt,
+    plugins:PLUGINS.map(function(p){return {id:p.id,on:p.on}})};
+  if(includeSecrets){c.apiKey=$("#apiKeyInput").value;c.repoToken=$("#repoTokenInput").value}
+  return c;
+}
+function applyConfig(c){
+  if(!c)return;
+  if(c.provider&&PROVIDERS[c.provider]){$("#providerSel").value=c.provider;renderModels(c.provider)}
+  if(c.endpoint)$("#endpointInput").value=c.endpoint;
+  if(c.model)$("#modelSel").value=c.model;
+  $("#customModelInput").value=c.customModel||"";
+  $("#customModelInput").style.display=$("#providerSel").value==="custom"?"":"none";
+  if(c.currency)$("#currencySel").value=c.currency;
+  ["fxRateInput","priceInput","priceCache","priceOutput"].forEach(function(id){
+    var k={fxRateInput:"fx",priceInput:"priceInput",priceCache:"priceCache",priceOutput:"priceOutput"}[id];
+    if(c[k]!==undefined)$("#"+id).value=c[k];
+  });
+  if(typeof c.peak==="boolean"){state.peak=c.peak;$("#peakSwitch").setAttribute("aria-checked",c.peak?"true":"false")}
+  if(c.perm){state.perm=c.perm;$$(".seg button").forEach(function(b,i){var on=b.getAttribute("data-perm")===c.perm;b.classList.toggle("sel",on);if(on)b.parentNode.style.setProperty("--seg-i",i)});$("#permDesc").textContent=PERM_DESC[c.perm]}
+  if(typeof c.dangerAsk==="boolean"){state.dangerAsk=c.dangerAsk;$("#dangerSwitch").setAttribute("aria-checked",c.dangerAsk?"true":"false")}
+  if(c.workspace){state.workspace=c.workspace;$("#workspacePath").textContent=c.workspace}
+  if(c.repo!==undefined)$("#repoInput").value=c.repo;
+  if(c.personaPreset||c.personaName||c.personaPrompt){
+    applyPersonaPreset(c.personaPreset||"custom",false);
+    if(c.personaName)$("#personaNameInput").value=c.personaName;
+    if(c.personaPrompt!==undefined)$("#personaPromptInput").value=c.personaPrompt;
+  }
+  if(c.harnessMode)$("#harnessModeSel").value=c.harnessMode;
+  if(typeof c.ignoreStepLimit==="boolean"){state.ignoreStepLimit=c.ignoreStepLimit;$("#ignoreStepLimitSwitch").setAttribute("aria-checked",c.ignoreStepLimit?"true":"false")}
+  if(typeof c.thinkingSend==="boolean"){state.thinkingSend=c.thinkingSend;$("#thinkingSendSwitch").setAttribute("aria-checked",c.thinkingSend?"true":"false");updateRunControls()}
+  if(typeof c.keepAlive==="boolean")applyKeepAlive(c.keepAlive,false);
+  if(typeof c.ignoreBatteryOpt==="boolean"){state.ignoreBatteryOpt=c.ignoreBatteryOpt;refreshBatteryOptStatus()}
+  if(typeof c.autoUpdate==="boolean")$("#autoUpdateSwitch").setAttribute("aria-checked",c.autoUpdate?"true":"false");
+  if(c.plugins)c.plugins.forEach(function(x){syncPluginSwitch(x.id,!!x.on)});
+  if(c.apiKey!==undefined)$("#apiKeyInput").value=c.apiKey;
+  if(c.repoToken!==undefined)$("#repoTokenInput").value=c.repoToken;
+  renderBilling();
+}
+function saveSettings(announce){
+  try{window.localStorage.setItem("mewi-orbit-settings",JSON.stringify(collectConfig(true)))}catch(e){}
+  if(announce)toast("设置已保存到本机");
+}
+function loadSettings(){
+  try{var raw=window.localStorage.getItem("mewi-orbit-settings");if(raw){applyConfig(JSON.parse(raw));if($("#providerSel").value!=="custom")applyPricePreset()}}catch(e){}
+}
+$("#providerSel").addEventListener("change",function(){
+  $("#customModelInput").style.display=this.value==="custom"?"":"none";
+  __dfyBalanceCache=null;__dfyBalanceAt=0;
+});
+["apiKeyInput","endpointInput"].forEach(function(id){
+  var el=$("#"+id);if(el)el.addEventListener("input",function(){__dfyBalanceCache=null;__dfyBalanceAt=0});
+});
+$("#saveSettingsBtn").addEventListener("click",function(){
+  var endpoint=$("#endpointInput").value.trim();
+  if(!endpoint){toast("保存失败：接口地址不能为空");$("#endpointInput").focus();return}
+  if(!/^https?:\/\//.test(endpoint)){toast("保存失败：接口地址要以 http:// 或 https:// 开头");$("#endpointInput").focus();return}
+  var priceIds=["priceInput","priceCache","priceOutput"];
+  for(var i=0;i<priceIds.length;i++){
+    var v=parseFloat($("#"+priceIds[i]).value);
+    if(isNaN(v)||v<0){toast("保存失败：计费单价要填大于等于 0 的数字");$("#"+priceIds[i]).focus();return}
+  }
+  var fx=parseFloat($("#fxRateInput").value);
+  if(isNaN(fx)||fx<=0){toast("保存失败：估算汇率要填大于 0 的数字");$("#fxRateInput").focus();return}
+  saveSettings(true);renderBilling();
+  addTrace("模型设置已保存："+$("#providerSel").selectedOptions[0].textContent+" / "+($("#customModelInput").value.trim()||$("#modelSel").value));
+});
+$("#testConnBtn").addEventListener("click",function(){
+  var btn=this;btn.disabled=true;btn.textContent="测试中…";
+  apiChat([{role:"user",content:"ping"}]).then(function(j){
+    toast("连接成功，模型已回复");
+    addTrace("测试连接成功");
+  }).catch(function(e){toast("测试失败："+e.message)}).then(function(){
+    btn.disabled=false;btn.textContent="测试连接";
+  });
+});
+/* 配置同步到 GitHub 仓库 */
+function repoParts(){
+  var v=$("#repoInput").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/\.git$/,"");
+  var m=v.match(/^([\w.-]+)\/([\w.-]+)$/);
+  return m?{owner:m[1],repo:m[2]}:null;
+}
+function ghHeaders(){
+  var h={"Accept":"application/vnd.github+json"};
+  var t=$("#repoTokenInput").value.trim();
+  if(t)h["Authorization"]="Bearer "+t;
+  return h;
+}
+function b64encodeUtf8(str){return btoa(unescape(encodeURIComponent(str)))}
+function b64decodeUtf8(str){return decodeURIComponent(escape(atob(str.replace(/\s/g,""))))}
+$("#uploadConfigBtn").addEventListener("click",function(){
+  var rp=repoParts();
+  if(!rp){toast("先填 GitHub 仓库，格式：用户名/仓库名");$("#repoInput").focus();return}
+  if(!$("#repoTokenInput").value.trim()){toast("上传需要填 GitHub Token");$("#repoTokenInput").focus();return}
+  saveSettings(false);
+  var url="https://api.github.com/repos/"+rp.owner+"/"+rp.repo+"/contents/mewi-orbit-config.json";
+  var status=$("#syncStatus");status.textContent="正在上传配置…";
+  fetch(url,{headers:ghHeaders()}).then(function(r){return r.ok?r.json():null}).then(function(old){
+    var body={message:"Mewi Orbit 配置同步",content:b64encodeUtf8(JSON.stringify(collectConfig(false),null,2))};
+    if(old&&old.sha)body.sha=old.sha;
+    return fetch(url,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(body)});
+  }).then(function(r){return r.text().then(function(t){
+    if(!r.ok)throw new Error("HTTP "+r.status+"："+t.slice(0,200));
+    status.textContent="配置已上传到 "+rp.owner+"/"+rp.repo+"（不含 API Key 和 Token）。";
+    toast("配置已上传到仓库");addTrace("配置已上传到仓库 "+rp.owner+"/"+rp.repo);
+  })}).catch(function(e){status.textContent="上传失败："+e.message;toast("上传失败："+e.message)});
+});
+$("#pullConfigBtn").addEventListener("click",function(){
+  var rp=repoParts();
+  if(!rp){toast("先填 GitHub 仓库，格式：用户名/仓库名");$("#repoInput").focus();return}
+  var status=$("#syncStatus");status.textContent="正在从仓库拉取配置…";
+  fetch("https://api.github.com/repos/"+rp.owner+"/"+rp.repo+"/contents/mewi-orbit-config.json",{headers:ghHeaders()})
+  .then(function(r){return r.text().then(function(t){
+    if(!r.ok)throw new Error("HTTP "+r.status+"："+t.slice(0,200));
+    return JSON.parse(t);
+  })}).then(function(j){
+    var cfg=JSON.parse(b64decodeUtf8(j.content||""));
+    var keepKey=$("#apiKeyInput").value,keepToken=$("#repoTokenInput").value;
+    applyConfig(cfg);
+    $("#apiKeyInput").value=keepKey;$("#repoTokenInput").value=keepToken;
+    saveSettings(false);
+    status.textContent="已从 "+rp.owner+"/"+rp.repo+" 拉取并应用配置（本机 API Key 保留）。";
+    toast("配置已拉取并应用");addTrace("配置已从仓库拉取");
+  }).catch(function(e){status.textContent="拉取失败："+e.message;toast("拉取失败："+e.message)});
+});
+/* 浏览器页 */
+$("#openBrowserBtn").addEventListener("click",function(){
+  window.Android.openBrowser($("#browserUrl").value.trim()||"http://127.0.0.1:6185");
+});
+$$("[data-browser]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("#browserUrl").value=b.getAttribute("data-browser");
+    window.Android.openBrowser(b.getAttribute("data-browser"));
+  });
+});
+/* 检查更新：默认读官方仓库；用户填了自定义仓库时优先用自定义仓库，不覆盖已填值。 */
+var checkingUpdate=false;
+var CURRENT_VERSION="0.4.2";
+var DEFAULT_UPDATE_REPO={owner:"youran717",repo:"mewi-orbit"};
+function compareVersions(a,b){
+  var pa=String(a).replace(/^[vV]/,"").split("-")[0].split(".");
+  var pb=String(b).replace(/^[vV]/,"").split("-")[0].split(".");
+  var n=Math.max(pa.length,pb.length);
+  for(var i=0;i<n;i++){
+    var x=parseInt(pa[i]||"0",10)||0,y=parseInt(pb[i]||"0",10)||0;
+    if(x!==y)return x>y?1:-1;
+  }
+  return 0;
+}
+function checkUpdate(manual){
+  if(checkingUpdate)return;
+  var desc=$("#updateDesc"),status=$("#updateStatus");
+  var customText=$("#repoInput").value.trim();
+  var rp=customText?repoParts():DEFAULT_UPDATE_REPO;
+  if(!rp){
+    desc.textContent="当前 "+CURRENT_VERSION+" · 仓库格式不对";
+    status.textContent="检查失败：自定义仓库格式应为「用户名/仓库名」；清空后会改用默认仓库 youran717/mewi-orbit。";
+    status.onclick=null;
+    if(manual)toast("检查更新失败：自定义仓库格式不对");
+    return;
+  }
+  checkingUpdate=true;desc.textContent="正在检查更新…";
+  status.textContent="正在连接 "+rp.owner+"/"+rp.repo+" 的 Release…";
+  status.onclick=null;
+  /* 公开 Release 不需要 Token；检查更新不发送本机保存的 GitHub Token。 */
+  fetch("https://api.github.com/repos/"+rp.owner+"/"+rp.repo+"/releases/latest",{headers:{"Accept":"application/vnd.github+json"}})
+  .then(function(r){return r.text().then(function(t){
+    if(!r.ok){
+      if(r.status===404)throw new Error("仓库还没有正式 Release");
+      if(r.status===403||r.status===429)throw new Error("GitHub 访问受限，请稍后再试");
+      throw new Error("GitHub 返回错误（HTTP "+r.status+"）");
+    }
+    return JSON.parse(t);
+  })}).then(function(j){
+    var tag=(j.tag_name||"").replace(/^[vV]/,"");
+    if(!tag)throw new Error("Release 没有版本号");
+    var now=new Date();
+    var time="今天 "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    if(compareVersions(tag,CURRENT_VERSION)>0){
+      var apk=null;
+      (j.assets||[]).forEach(function(a){if(!apk&&/\.apk$/i.test(a.name||""))apk=a});
+      var downloadUrl=apk?apk.browser_download_url:j.html_url;
+      desc.textContent="发现新版本 "+tag+" · 当前 "+CURRENT_VERSION;
+      status.textContent="上次检查："+time+" · 新版本 "+tag+"，点这里"+(apk?"下载 APK":"打开 Release 页面");
+      status.style.cursor="pointer";
+      status.onclick=function(){window.Android.openBrowser(downloadUrl)};
+      if(manual)toast("发现新版本 "+tag);
+      addTrace("检查更新：发现新版本 "+tag);
+    }else{
+      desc.textContent="当前 "+CURRENT_VERSION+" · 已是最新版";
+      status.textContent="上次检查："+time+" · 未发现新版本";
+      status.style.cursor="default";
+      status.onclick=null;
+      if(manual)toast("已是最新版 "+CURRENT_VERSION);
+      addTrace("检查更新：已是最新版 "+CURRENT_VERSION);
+    }
+  }).catch(function(e){
+    var msg=(e&&e.message)?e.message:"网络连接失败";
+    if(/failed to fetch|networkerror|load failed/i.test(msg))msg="网络连接失败，请检查网络后重试";
+    desc.textContent="当前 "+CURRENT_VERSION+" · 检查失败";
+    status.textContent="检查失败："+msg;
+    status.style.cursor="default";
+    status.onclick=null;
+    if(manual)toast("检查更新失败："+msg);
+  }).then(function(){checkingUpdate=false});
+}
+$("#checkUpdateBtn").addEventListener("click",function(){checkUpdate(true)});
+$("#autoUpdateSwitch").addEventListener("click",function(){
+  var on=this.getAttribute("aria-checked")!=="true";
+  this.setAttribute("aria-checked",on?"true":"false");
+  toast(on?"已开启启动时自动检查更新":"已关闭启动时自动检查更新");
+  saveSettings(false);
+});
+
+/* ---------- 实时计费（生成中估算跳动，结束按平台 usage 结算） ---------- */
+function estimateTokens(text){
+  var t=String(text||"");
+  var cjk=(t.match(/[\u3400-\u9fff\uf900-\ufaff]/g)||[]).length;
+  var rest=t.length-cjk;
+  return Math.max(1,Math.ceil(cjk*0.75+rest*0.28));
+}
+function priceConfig(){
+  function num(id){var v=parseFloat($(id).value);return isNaN(v)||v<0?0:v}
+  var provider=$("#providerSel").value;
+  var fx=parseFloat($("#fxRateInput").value);
+  if(isNaN(fx)||fx<=0)fx=7.2;
+  return {
+    provider:provider,
+    providerName:PROVIDERS[provider].name,
+    model:$("#modelSel").value||"—",
+    currency:$("#currencySel").value,
+    input:num("#priceInput"),cache:num("#priceCache"),output:num("#priceOutput"),
+    fx:fx,
+    peakMult:(provider==="deepseek"&&state.peak)?2:1
+  };
+}
+function costOf(miss,hit,out,cfg){
+  cfg=cfg||priceConfig();
+  return (miss*cfg.input+hit*cfg.cache+out*cfg.output)/1000000*cfg.peakMult;
+}
+function fmtNum(n){return Math.round(n).toLocaleString("zh-CN")}
+function fmtMoney(v,currency){
+  var sym=currency==="CNY"?"¥":"$";
+  if(v===0)return sym+"0.000000";
+  if(v<0.01)return sym+v.toFixed(6);
+  if(v<1)return sym+v.toFixed(4);
+  return sym+v.toFixed(2);
+}
+function thinkCostText(usage){
+  if(!usage)return "本次思考 —";
+  try{
+    var cfg=priceConfig();
+    return "本次思考 "+fmtMoney(costOf(usage.miss||0,usage.hit||0,usage.out||0,cfg),cfg.currency);
+  }catch(e){return "本次思考 —"}
+}
+function thinkCostDetailText(usage){
+  if(!usage)return "本次思考 —（接口未返回单次用量）";
+  return thinkCostText(usage)+" · 未缓存 "+fmtNum(usage.miss||0)+" · 缓存 "+fmtNum(usage.hit||0)+" · 输出 "+fmtNum(usage.out||0)+" Token";
+}
+function renderBilling(){
+  if(!$("#billLineText"))return;
+  var cfg=priceConfig();
+  var settled=state.bill;
+  var pending=(state.billCurrent&&state.billCurrent.pending)?state.billCurrent:{miss:0,hit:0,out:0};
+  var b={miss:settled.miss+pending.miss,hit:settled.hit+pending.hit,out:settled.out+pending.out,requests:settled.requests+(pending.miss||pending.hit||pending.out?1:0)};
+  var total=costOf(b.miss,b.hit,b.out,cfg);
+  var totalCny=cfg.currency==="CNY"?total:total*cfg.fx;
+  var approx="约 "+(total*100).toFixed(4)+" 分";
+  var inputTotal=b.miss+b.hit;
+  var hitRate=inputTotal?Math.round(b.hit/inputTotal*100):0;
+  var cur=state.billCurrent;
+  $("#billLiveDot").classList.toggle("on",!!cur);
+  var billEl=$("#billLineText"),billKey=total.toFixed(6)+"/"+b.out;
+  if(cur&&billEl.dataset.k&&billEl.dataset.k!==billKey&&billEl.animate){
+    billEl.animate([{transform:"translateY(1.5px)",opacity:.55},{transform:"none",opacity:1}],{duration:200,easing:"ease-out"});
+  }
+  billEl.dataset.k=billKey;
+  billEl.innerHTML="会话总花费 <b>"+fmtMoney(total,cfg.currency)+"</b> "+approx
+    +" · 未缓存 "+fmtNum(b.miss)+" · 缓存 "+fmtNum(b.hit)+" · 输出 "+fmtNum(b.out)+" Token";
+  var status=cur?(cur.waiting?"等待审批 · 计费暂停":(cur.pending?"生成中 · 实时跳动":"执行工具中"))
+    :(settled.requests?"已完成":"暂无请求");
+  var current=(cur&&cur.pending)?(" · 当前请求约 "+fmtMoney(costOf(cur.miss,cur.hit,cur.out,cfg),cfg.currency)):"";
+  $$("#chat .session-cost").forEach(function(el){el.className=el.className.replace("session-cost","think-cost");el.textContent="本次思考 —（旧记录未保存单次用量）"});
+  $$("#chat .tool.think").forEach(function(card){
+    if(card.dataset.miss===undefined)return;
+    var u={miss:+card.dataset.miss||0,hit:+card.dataset.hit||0,out:+card.dataset.out||0};
+    var head=card.querySelector(".thead .think-cost");if(head)head.textContent=thinkCostText(u);
+    var line=card.querySelector(".think-cost-line");if(line)line.textContent=thinkCostDetailText(u);
+  });
+  $("#billSubText").textContent=cfg.providerName+" · "+cfg.model+" · "+status
+    +" · 请求 "+b.requests+" 次 · 缓存命中率 "+hitRate+"%"
+    +(cfg.peakMult>1?" · 高峰 ×2":"")+current;
+  var sym=cfg.currency==="CNY"?"¥":"$";
+  $("#pricePreview").textContent=sym+cfg.input+" / "+sym+cfg.cache+" / "+sym+cfg.output+(cfg.peakMult>1?" ×2":"");
+}
+function startBilling(text){
+  state.billTaskStart={miss:state.bill.miss,hit:state.bill.hit,out:state.bill.out,requests:state.bill.requests};
+  state.billCurrent={miss:0,hit:0,out:0,waiting:false,pending:false,promptTokens:estimateTokens(text)};
+  renderBilling();
+  if(state.billTimer)clearInterval(state.billTimer);
+  state.billTimer=setInterval(function(){
+    if(!state.billCurrent||!state.billCurrent.pending||state.billCurrent.waiting)return;
+    state.billCurrent.out+=14+Math.floor(Math.random()*30);
+    renderBilling();
+  },300);
+}
+function beginBillingStep(){
+  if(!state.billCurrent)return;
+  var inputEst=estimateTokens(JSON.stringify(state.messages||[]));
+  var hit=state.lastPromptTokens?Math.round(Math.min(state.lastPromptTokens,inputEst)*0.9):0;
+  state.billCurrent.miss=Math.max(0,inputEst-hit);
+  state.billCurrent.hit=hit;
+  state.billCurrent.out=0;
+  state.billCurrent.pending=true;
+  renderBilling();
+}
+function finishBilling(){
+  if(state.billTimer){clearInterval(state.billTimer);state.billTimer=null}
+  var startBill=state.billTaskStart||{miss:0,hit:0,out:0,requests:0};
+  var delta={miss:Math.max(0,state.bill.miss-startBill.miss),hit:Math.max(0,state.bill.hit-startBill.hit),out:Math.max(0,state.bill.out-startBill.out)};
+  state.billCurrent=null;state.billTaskStart=null;
+  renderBilling();
+  if((delta.miss||delta.hit||delta.out)&&state.lastAgentMsg&&!state.lastAgentMsg.querySelector(".usage-line")){
+    var cfg=priceConfig();
+    var line=document.createElement("div");
+    line.className="usage-line anim-in";
+    line.textContent="本任务用量：未缓存 "+fmtNum(delta.miss)+" · 缓存命中 "+fmtNum(delta.hit)+" · 输出 "+fmtNum(delta.out)+" Token · 约 "+fmtMoney(costOf(delta.miss,delta.hit,delta.out,cfg),cfg.currency);
+    state.lastAgentMsg.appendChild(line);
+  }
+  if(delta.miss||delta.hit||delta.out)addTrace("本任务计费：未缓存 "+fmtNum(delta.miss)+" / 缓存 "+fmtNum(delta.hit)+" / 输出 "+fmtNum(delta.out)+" Token");
+}
+$("#clearBillBtn").addEventListener("click",function(){
+  state.bill={miss:0,hit:0,out:0,requests:0};
+  state.historyTokens=0;state.lastPromptTokens=0;
+  if(state.billCurrent){state.billCurrent.miss=0;state.billCurrent.hit=0;state.billCurrent.out=0;state.billCurrent.pending=false}
+  if(state.billTaskStart)state.billTaskStart={miss:0,hit:0,out:0,requests:0};
+  $$("#chat .usage-line").forEach(function(el){el.remove()});
+  renderBilling();saveCurrentSession();
+  toast("最底下会话总花费已清零，思考卡各自金额保留");
+  addTrace("会话总花费已清零");
+});
+["priceInput","priceCache","priceOutput","fxRateInput"].forEach(function(id){
+  $("#"+id).addEventListener("input",renderBilling);
+});
+$("#currencySel").addEventListener("change",renderBilling);
+function autoPeak(){
+  var d=new Date();
+  var utcDay=d.getUTCDay(),utcHour=d.getUTCHours();
+  /* 北京时间周一至周五 9-12、14-18 = UTC 1-4、6-10 */
+  return utcDay>=1&&utcDay<=5&&((utcHour>=1&&utcHour<4)||(utcHour>=6&&utcHour<10));
+}
+state.peak=autoPeak();
+$("#peakSwitch").setAttribute("aria-checked",state.peak?"true":"false");
+bindSwitch($("#peakSwitch"),
+  function(){return state.peak},
+  function(v){
+    state.peak=v;
+    toast(v?"已按 DeepSeek 高峰价计费（单价 ×2）":"已按 DeepSeek 闲时价计费");
+    renderBilling();
+  });
+
+
+/* ---------- dsh-dafeiyu 本体宿主（插件本体在 assets/dafeiyu/，版本 0.1.23） ----------
+   Mewi Orbit 在这里扮演 DSH 宿主：提供 __ModuleLoader__、React 运行时、
+   slots 注入点，以及本体 client.js 要的四个端点
+   /plugins/dsh-dafeiyu/{config,events,manifest,frame,balance}。
+   manifest/frame 由原生 WebView 拦截直接发本体文件；config/events/balance
+   在下面用本体协议（src/protocol.js 的消息格式）实现。角色动画、设置卡、
+   余额面板都是本体 lib/client.js 自己渲染的，不是仿写。 */
+var dfyCfg={enabled:true,scale:1,bubbleScale:1,activityLevel:"normal",reducedMotion:false,
+  soundEnabled:true,soundStates:["SUCCESS","ERROR"],bubbleMode:"always",
+  bubbleStates:["SUCCESS","ERROR","WAITING"],includeSubagents:false,webOverlay:true,
+  clientTarget:"auto",balanceEnabled:true,balanceSource:"auto"};
+try{var _dfy=JSON.parse(window.localStorage.getItem("mewi-orbit-dsh-dafeiyu-config")||"null");
+  if(_dfy)for(var k in _dfy)dfyCfg[k]=_dfy[k]}catch(e){}
+/* 0.0.8 修复迁移：上一版页面内桌宠没显示，升级后默认打开一次，之后以用户开关为准 */
+try{if(window.localStorage.getItem("mewi-orbit-dfy-overlay-fix")!=="1"){
+  dfyCfg.enabled=true;dfyCfg.webOverlay=true;
+  window.localStorage.setItem("mewi-orbit-dfy-overlay-fix","1");
+  window.localStorage.setItem("mewi-orbit-dsh-dafeiyu-config",JSON.stringify(dfyCfg));
+}}catch(e){}
+function dfySave(){try{window.localStorage.setItem("mewi-orbit-dsh-dafeiyu-config",JSON.stringify(dfyCfg))}catch(e){}}
+var dfyListeners=[];
+/* 拖动/戳一下期间先扣住智能体状态消息（只记最新），互动结束再恢复，
+   不然本体 dragging 动画会被 WORKING/IDLE 立刻顶掉。 */
+var dfyInteracting=false,dfyInteractSeq=0,dfyLastState={state:"IDLE",activity:null};
+function dfyEmit(kind,payload){
+  var interact=!!(payload&&payload._dfyInteract);
+  if(!interact&&(kind==="state"||kind==="pulse")){
+    if(kind==="state"&&payload.state)dfyLastState={state:payload.state,activity:payload.activity||null};
+    if(kind==="pulse"&&payload.resumeState)dfyLastState={state:payload.resumeState,activity:payload.resumeActivity||null};
+    if(dfyInteracting)return;
+  }
+  var msg={protocolVersion:1,kind:kind,timestamp:Date.now()};
+  if(payload)for(var k in payload)if(k!=="_dfyInteract")msg[k]=payload[k];
+  var data=JSON.stringify(msg);
+  dfyListeners.slice().forEach(function(fn){try{fn({data:data})}catch(e){}});
+}
+function dfyInteractState(stateName,holdMs){
+  var seq=++dfyInteractSeq;
+  dfyInteracting=true;
+  dfyEmit("state",{state:stateName,_dfyInteract:true});
+  if(holdMs)setTimeout(function(){
+    if(seq!==dfyInteractSeq)return;
+    dfyInteracting=false;
+    dfyEmit("state",{state:dfyLastState.state,activity:dfyLastState.activity,_dfyInteract:true});
+  },holdMs);
+}
+/* --- 页面内角色拖动（宿主层）：本体 img 是 pointerEvents:none 固定右下角，
+   这里用事件委托按住拖，位置写 CSS 变量 + localStorage 比例记住；
+   动画用本体自带 dragging / dragging_release / poke（manifest 宿主补映射）。 --- */
+var DFY_PET_W=132,DFY_PET_H=110;
+function dfyPetClamp(x,y){
+  var vw=window.innerWidth||360,vh=window.innerHeight||640;
+  return {x:Math.max(0,Math.min(x,vw-DFY_PET_W)),y:Math.max(0,Math.min(y,vh-DFY_PET_H))};
+}
+function dfyPetApply(x,y,save){
+  var p=dfyPetClamp(x,y),root=document.documentElement;
+  root.style.setProperty("--dfy-pet-x",p.x+"px");
+  root.style.setProperty("--dfy-pet-y",p.y+"px");
+  if(save)try{
+    var vw=window.innerWidth||360,vh=window.innerHeight||640;
+    window.localStorage.setItem("mewi-orbit-dfy-pet-pos",JSON.stringify({
+      rx:vw>DFY_PET_W?p.x/(vw-DFY_PET_W):0,ry:vh>DFY_PET_H?p.y/(vh-DFY_PET_H):0}));
+  }catch(e){}
+  return p;
+}
+function dfyPetDefault(){
+  var bp=0;
+  try{bp=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bottom-padding"))||0}catch(e){}
+  return dfyPetClamp((window.innerWidth||360)-DFY_PET_W-16,
+    (window.innerHeight||640)-96-DFY_PET_H-bp);
+}
+function dfyPetInitPos(){
+  try{
+    var s=JSON.parse(window.localStorage.getItem("mewi-orbit-dfy-pet-pos")||"null");
+    if(s&&typeof s.rx==="number"&&typeof s.ry==="number"){
+      var vw=window.innerWidth||360,vh=window.innerHeight||640;
+      dfyPetApply(s.rx*Math.max(0,vw-DFY_PET_W),s.ry*Math.max(0,vh-DFY_PET_H),false);
+      return;
+    }
+  }catch(e){}
+  var d=dfyPetDefault();dfyPetApply(d.x,d.y,false);
+}
+dfyPetInitPos();
+window.addEventListener("resize",dfyPetInitPos);
+(function(){
+  var drag=null;
+  function petImg(t){
+    return t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.id==="dshDafeiyuOverlay"?t:null;
+  }
+  document.addEventListener("pointerdown",function(e){
+    var img=petImg(e.target);if(!img)return;
+    var r=img.getBoundingClientRect();
+    drag={id:e.pointerId,img:img,sx:e.clientX,sy:e.clientY,px:r.left,py:r.top,moved:false};
+    try{img.setPointerCapture(e.pointerId)}catch(err){}
+    e.preventDefault();
+  },true);
+  document.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>6){
+      drag.moved=true;
+      drag.img.classList.add("dfy-dragging");
+      dfyInteractState("DRAGGING",0);
+      if(navigator.vibrate)try{navigator.vibrate(10)}catch(err){}
+    }
+    if(drag.moved){dfyPetApply(drag.px+dx,drag.py+dy,false);e.preventDefault()}
+  },true);
+  function end(e,cancelled){
+    if(!drag||e.pointerId!==drag.id)return;
+    var d=drag;drag=null;
+    d.img.classList.remove("dfy-dragging");
+    if(d.moved){
+      var r=d.img.getBoundingClientRect();
+      dfyPetApply(r.left,r.top,true);
+      dfyInteractState("DRAG_RELEASE",2058);
+    }else if(!cancelled){
+      dfyInteractState("POKE",1600);
+    }
+    e.preventDefault();
+  }
+  document.addEventListener("pointerup",function(e){end(e,false)},true);
+  document.addEventListener("pointercancel",function(e){end(e,true)},true);
+  document.addEventListener("click",function(e){
+    if(petImg(e.target)){e.preventDefault();e.stopPropagation()}
+  },true);
+  document.addEventListener("dblclick",function(e){
+    if(!petImg(e.target))return;
+    try{window.localStorage.removeItem("mewi-orbit-dfy-pet-pos")}catch(err){}
+    var d=dfyPetDefault();dfyPetApply(d.x,d.y,false);
+    if(typeof toast==="function")toast("大肥鱼已回到右下角");
+    e.preventDefault();
+  },true);
+})();
+function dfyActivity(text){
+  text=String(text||"");
+  if(/搜索|查找|读取|查看|search|grep|ls|cat/i.test(text))return "searching";
+  if(/修改|写入|编辑|创建|删除|edit|write/i.test(text))return "editing";
+  if(/测试|验证|检查|test/i.test(text))return "testing";
+  if(/执行|命令|运行|终端|command|shell/i.test(text))return "commanding";
+  return "using-tool";
+}
+function dfySet(mode,text){
+  if(mode==="wait"){dfyEmit("alert",{alert:"APPROVAL"});
+    dfyEmit("state",{state:"WAITING",message:text||"等待确认"});return}
+  if(mode==="err"){dfyEmit("pulse",{state:"ERROR",ttlMs:4000,resumeState:"IDLE",message:text||"出错了"});return}
+  if(mode==="idle"){
+    if(/完成/.test(text||""))dfyEmit("pulse",{state:"SUCCESS",ttlMs:4000,resumeState:"IDLE",message:text});
+    else dfyEmit("state",{state:"IDLE",message:text||"空闲中"});
+    return}
+  if(/思考/.test(text||"")){dfyEmit("state",{state:"THINKING",message:text});return}
+  dfyEmit("state",{state:"WORKING",activity:dfyActivity(text),message:text||"工作中"});
+}
+/* --- 最小 React 运行时（本体 client.js 只用 createElement/useState/useEffect/useRef） --- */
+var __dfyInstances={},__dfyCurrent=null,__dfyEffects=[];
+function __dfyCreateElement(type,props){
+  var children=[].slice.call(arguments,2);
+  return {type:type,props:props||{},children:children};
+}
+function __dfyUseState(init){
+  var inst=__dfyCurrent,idx=inst.hookIdx++;
+  if(!(idx in inst.hooks))inst.hooks[idx]=typeof init==="function"?init():init;
+  var set=function(next){
+    var v=typeof next==="function"?next(inst.hooks[idx]):next;
+    if(v===inst.hooks[idx])return;
+    inst.hooks[idx]=v;
+    if(inst.root)__dfySchedule(inst.root);
+  };
+  return [inst.hooks[idx],set];
+}
+function __dfyUseRef(init){
+  var inst=__dfyCurrent,idx=inst.hookIdx++;
+  if(!(idx in inst.hooks))inst.hooks[idx]={current:init};
+  return inst.hooks[idx];
+}
+function __dfyUseEffect(fn,deps){
+  var inst=__dfyCurrent,idx=inst.hookIdx++;
+  var prev=inst.effects[idx];
+  var changed=!prev||!deps||!prev.deps||deps.length!==prev.deps.length
+    ||deps.some(function(d,i){return d!==prev.deps[i]});
+  if(changed)__dfyEffects.push({inst:inst,idx:idx,fn:fn,deps:deps});
+}
+var __dfyReact={createElement:__dfyCreateElement,useState:__dfyUseState,
+  useEffect:__dfyUseEffect,useRef:__dfyUseRef,Fragment:"fragment"};
+function __dfyStyle(style){
+  if(!style)return "";
+  var unitless={opacity:1,zIndex:1,fontWeight:1,flex:1,flexGrow:1,flexShrink:1,lineHeight:1,order:1};
+  return Object.keys(style).map(function(k){
+    var name=k.replace(/[A-Z]/g,function(c){return "-"+c.toLowerCase()});
+    var v=style[k];
+    if(typeof v==="number"&&!unitless[k])v=v+"px";
+    return name+":"+v;
+  }).join(";");
+}
+function __dfyRender(parent,vnode,path,index,root){
+  var existing=parent.childNodes[index]||null;
+  if(vnode===null||vnode===undefined||vnode===false||vnode===true){
+    if(!existing||existing.nodeType!==8){
+      var ph=document.createComment("dfy");
+      if(existing)parent.replaceChild(ph,existing);else parent.appendChild(ph);
+    }
+    return;
+  }
+  if(typeof vnode==="string"||typeof vnode==="number"){
+    if(existing&&existing.nodeType===3){existing.nodeValue=String(vnode);return}
+    var tn=document.createTextNode(String(vnode));
+    if(existing)parent.replaceChild(tn,existing);else parent.appendChild(tn);
+    return;
+  }
+  if(Array.isArray(vnode)){
+    var frag=document.createElement("span");frag.style.display="contents";
+    if(existing&&existing._dfyFrag)frag=existing;
+    else if(existing)parent.replaceChild(frag,existing);else parent.appendChild(frag);
+    frag._dfyFrag=true;
+    vnode.forEach(function(c,i){__dfyRender(frag,c,path+"/"+i,i,root)});
+    while(frag.childNodes.length>vnode.length)frag.removeChild(frag.lastChild);
+    return;
+  }
+  if(typeof vnode.type==="function"){
+    var inst=__dfyInstances[path];
+    if(!inst||inst.type!==vnode.type){
+      inst={type:vnode.type,hooks:{},effects:{},hookIdx:0,root:root};
+      __dfyInstances[path]=inst;
+    }
+    inst.root=root;inst.hookIdx=0;
+    var prevCur=__dfyCurrent;__dfyCurrent=inst;
+    var props={};for(var k in vnode.props)props[k]=vnode.props[k];
+    props.children=vnode.children;
+    var out;
+    try{out=vnode.type(props)}finally{__dfyCurrent=prevCur}
+    __dfyRender(parent,out,path+"/c",index,root);
+    return;
+  }
+  var tag=vnode.type;
+  var el;
+  if(existing&&existing.nodeType===1&&existing.tagName.toLowerCase()===tag)el=existing;
+  else{
+    el=document.createElement(tag);
+    if(existing)parent.replaceChild(el,existing);else parent.appendChild(el);
+  }
+  var props2=vnode.props||{};
+  if(el._dfyListeners){for(var ev in el._dfyListeners)el.removeEventListener(ev,el._dfyListeners[ev])}
+  el._dfyListeners={};
+  Object.keys(props2).forEach(function(k){
+    var v=props2[k];
+    if(k==="key"||k==="children")return;
+    if(k==="style"){el.style.cssText=__dfyStyle(v);return}
+    if(k.indexOf("on")===0&&typeof v==="function"){
+      var ev=k.slice(2).toLowerCase();
+      el._dfyListeners[ev]=v;el.addEventListener(ev,v);return;
+    }
+    if(k==="className"){el.className=v;return}
+    if(k==="htmlFor"){el.setAttribute("for",v);return}
+    if(k==="checked"||k==="disabled"||k==="selected"){el[k]=!!v;return}
+    if(k==="value"){if(document.activeElement!==el||el.type==="range")el.value=v;return}
+    if(v===null||v===undefined||v===false){el.removeAttribute(k);return}
+    el.setAttribute(k,v===true?"":String(v));
+  });
+  var kids=[];
+  (vnode.children||[]).forEach(function(c){
+    if(Array.isArray(c))kids=kids.concat(c);else kids.push(c);
+  });
+  kids.forEach(function(c,i){__dfyRender(el,c,path+"/"+i,i,root)});
+  while(el.childNodes.length>kids.length)el.removeChild(el.lastChild);
+}
+function __dfySchedule(root){
+  if(root.scheduled)return;root.scheduled=true;
+  setTimeout(function(){
+    root.scheduled=false;
+    if(root.unmounted)return;
+    __dfyEffects=[];
+    __dfyRender(root.container,root.element,root.path,0,root);
+    var effects=__dfyEffects;__dfyEffects=[];
+    effects.forEach(function(e){
+      var prev=e.inst.effects[e.idx];
+      if(prev&&prev.cleanup)try{prev.cleanup()}catch(err){}
+      var cleanup;
+      try{cleanup=e.fn()}catch(err){cleanup=null}
+      e.inst.effects[e.idx]={deps:e.deps,cleanup:typeof cleanup==="function"?cleanup:null};
+    });
+  },0);
+}
+function __dfyMount(container,element,path){
+  var root={container:container,element:element,path:path,scheduled:false,unmounted:false};
+  __dfySchedule(root);
+  return root;
+}
+function __dfyUnmount(root){
+  if(!root)return;root.unmounted=true;
+  Object.keys(__dfyInstances).forEach(function(p){
+    var inst=__dfyInstances[p];
+    if(inst.root!==root)return;
+    Object.keys(inst.effects).forEach(function(i){
+      var e=inst.effects[i];
+      if(e&&e.cleanup)try{e.cleanup()}catch(err){}
+    });
+    delete __dfyInstances[p];
+  });
+  root.container.innerHTML="";
+}
+/* --- 本体端点宿主 --- */
+var __dfyOrigFetch=window.fetch?window.fetch.bind(window):null;
+var __dfyBalanceCache=null,__dfyBalanceAt=0;
+function __dfyJson(obj,status){
+  return Promise.resolve({
+    ok:!status||(status>=200&&status<300),status:status||200,
+    json:function(){return Promise.resolve(obj)},
+    text:function(){return Promise.resolve(JSON.stringify(obj))}
+  });
+}
+var __dfyLastGoodBalance=null;
+function __dfyBalance(force){
+  var now=Date.now();
+  if(__dfyBalanceCache&&__dfyBalanceCache.status==="ready"&&now-__dfyBalanceAt<(force?5000:60000))
+    return __dfyJson(__dfyBalanceCache);
+  var keyEl=$("#apiKeyInput"),key=keyEl?keyEl.value.trim():"";
+  var epEl=$("#endpointInput"),ep=epEl?epEl.value.trim():"";
+  var provEl=$("#providerSel"),prov=provEl?provEl.value:"";
+  if(!key||(prov!=="deepseek"&&ep.indexOf("deepseek")<0)){
+    var snap={kind:"balance",protocolVersion:1,timestamp:now,status:"not-configured",
+      balances:__dfyLastGoodBalance?__dfyLastGoodBalance.balances:[],
+      checkedAt:__dfyLastGoodBalance?__dfyLastGoodBalance.checkedAt:null,
+      source:__dfyLastGoodBalance?"api-key":null,available:__dfyLastGoodBalance?__dfyLastGoodBalance.available:null,
+      error:!key?"余额未配置：去「设置」填 DeepSeek API Key":"余额查询只支持 DeepSeek 服务商"};
+    return __dfyJson(snap);
+  }
+  var base=ep.replace(/\/+$/,"").replace(/\/(v1|anthropic)$/,"");
+  if(base.indexOf("deepseek")<0)base="https://api.deepseek.com";
+  return __dfyOrigFetch(base+"/user/balance",
+    {headers:{"Authorization":"Bearer "+key}})
+    .then(function(r){return r.text().then(function(t){
+      var j;try{j=JSON.parse(t)}catch(e){throw new Error("余额接口返回不是 JSON（HTTP "+r.status+"）")}
+      if(!r.ok)throw new Error("余额接口报错 HTTP "+r.status+"："+((j.error&&j.error.message)||t.slice(0,160)));
+      return j;
+    })})
+    .then(function(j){
+      var infos=j.balance_infos;
+      if(!Array.isArray(infos)||!infos.length)throw new Error("余额接口没返回余额数据");
+      var balances=infos.map(function(i){
+        var total=String(i.total_balance==null?"":i.total_balance);
+        if(!i.currency||total===""||isNaN(Number(total)))throw new Error("余额数据格式不对");
+        return {currency:i.currency,total:total,
+          granted:String(i.granted_balance==null?"0":i.granted_balance),
+          toppedUp:String(i.topped_up_balance==null?"0":i.topped_up_balance)};
+      });
+      __dfyBalanceCache={kind:"balance",protocolVersion:1,timestamp:Date.now(),status:"ready",
+        source:"api-key",available:j.is_available!==false,checkedAt:Date.now(),error:null,balances:balances};
+      __dfyLastGoodBalance=__dfyBalanceCache;
+      __dfyBalanceAt=Date.now();
+      dfyEmit("balance",__dfyBalanceCache);
+      return __dfyJson(__dfyBalanceCache);
+    })
+    .catch(function(e){
+      var snap={kind:"balance",protocolVersion:1,timestamp:Date.now(),status:"error",
+        balances:__dfyLastGoodBalance?__dfyLastGoodBalance.balances:[],
+        checkedAt:__dfyLastGoodBalance?__dfyLastGoodBalance.checkedAt:null,
+        source:__dfyLastGoodBalance?"api-key":null,
+        available:__dfyLastGoodBalance?__dfyLastGoodBalance.available:null,
+        error:"余额查询失败："+e.message+(__dfyLastGoodBalance?"（显示上次余额，不清零）":"")};
+      return __dfyJson(snap);
+    });
+}
+window.fetch=function(url,opts){
+  var u=String(url&&url.url?url.url:url);
+  var m=u.match(/\/plugins\/dsh-dafeiyu\/(config|manifest|balance)/);
+  if(m){
+    var method=((opts&&opts.method)||"GET").toUpperCase();
+    if(m[1]==="manifest"){
+      /* 页面是 file:///android_asset 加载，fetch(file://) 在安卓 WebView 会被拦，
+         本体 PetOverlay 拿不到 manifest 就一直不渲染；改走原生桥直读 assets。
+         宿主顺带给 stateMap 补拖动/戳一下映射（本体 manifest 里有这三组
+         动画帧，只是 Web 客户端没接互动；不改本体文件）。 */
+      var augment=function(mf){
+        try{
+          mf.stateMap=mf.stateMap||{};
+          mf.stateMap.DRAGGING="dragging";
+          mf.stateMap.DRAG_RELEASE="dragging_release";
+          mf.stateMap.POKE="poke";
+        }catch(e){}
+        return mf;
+      };
+      try{
+        if(window.Android&&window.Android.readAssetText){
+          var _mt=window.Android.readAssetText("dafeiyu/assets/pet-manifest.json");
+          if(_mt)return __dfyJson(augment(JSON.parse(_mt)));
+        }
+      }catch(e){}
+      return __dfyOrigFetch("dafeiyu/assets/pet-manifest.json",{cache:"no-store"})
+        .then(function(r){return r.json()})
+        .then(function(mf){return __dfyJson(augment(mf))});
+    }
+    if(m[1]==="balance")return __dfyBalance(method==="POST");
+    if(method==="PATCH"||method==="POST"||method==="PUT"){
+      try{
+        var patch=JSON.parse(opts.body||"{}");
+        for(var k in patch)dfyCfg[k]=patch[k];
+        dfySave();
+        dfyEmit("config",{reducedMotion:dfyCfg.reducedMotion===true});
+        dfyApply();
+      }catch(e){}
+    }
+    return __dfyJson(JSON.parse(JSON.stringify(dfyCfg)));
+  }
+  return __dfyOrigFetch(url,opts);
+};
+var __dfyOrigEventSource=window.EventSource;
+window.EventSource=function(url){
+  if(String(url).indexOf("/plugins/dsh-dafeiyu/events")>=0){
+    var self=this;self.onmessage=null;self.onerror=null;
+    self._fn=function(ev){if(self.onmessage)self.onmessage(ev)};
+    dfyListeners.push(self._fn);
+    setTimeout(function(){
+      dfyEmit("hello",{});
+      dfyEmit("config",{reducedMotion:dfyCfg.reducedMotion===true});
+      dfyEmit("state",{state:state.busy?"WORKING":"IDLE"});
+    },0);
+    self.close=function(){
+      var i=dfyListeners.indexOf(self._fn);
+      if(i>=0)dfyListeners.splice(i,1);
+    };
+    return self;
+  }
+  return new __dfyOrigEventSource(url);
+};
+/* --- 加载本体 client.js 并注入 slots --- */
+var __dfyCardRoot=null,__dfyOverlayRoot=null,__dfyOverlayComp=null,__dfyPlugin=null,__dfyCtx=null,__dfyReapplying=false;
+function dfyApply(){
+  var on=pluginOn("dafeiyu")&&dfyCfg.enabled!==false&&dfyCfg.webOverlay===true;
+  if(on&&!__dfyOverlayComp&&__dfyPlugin&&__dfyCtx&&!__dfyReapplying){
+    /* 本体 apply() 只在加载时读一次 webOverlay；当时关着就没注册 overlay，
+       之后开开关必须重新 apply 一次，否则开了也不出现（不用重启 App）。 */
+    __dfyReapplying=true;
+    try{__dfyPlugin.apply(__dfyCtx)}catch(e){}
+    __dfyReapplying=false;
+  }
+  if(on&&__dfyOverlayComp&&!__dfyOverlayRoot){
+    var box=document.getElementById("dshDafeiyuOverlay");
+    if(!box){box=document.createElement("div");box.id="dshDafeiyuOverlay";document.body.appendChild(box)}
+    __dfyOverlayRoot=__dfyMount(box,__dfyCreateElement(__dfyOverlayComp,{}),"dfy-overlay");
+  }else if(!on&&__dfyOverlayRoot){
+    __dfyUnmount(__dfyOverlayRoot);__dfyOverlayRoot=null;
+  }
+  dfySave();
+}
+function __dfyLoadPlugin(){
+  var ctx=__dfyCtx={slots:{
+    inject:function(name,cb){try{cb()}catch(e){}},
+    register:function(meta,comp){
+      if(meta.name==="shell.overlay"){__dfyOverlayComp=comp;dfyApply();return}
+      if(!__dfyCardRoot){
+        var box=$("#dafeiyuSettings");
+        if(box)__dfyCardRoot=__dfyMount(box,__dfyCreateElement(comp,{}),"dfy-card");
+      }
+    }
+  }};
+  window.__ModuleLoader__={load:function(def){
+    try{
+      __dfyPlugin=def.factory(function(name){
+        if(name==="react")return __dfyReact;
+        throw new Error("unknown module "+name);
+      });
+      __dfyPlugin.apply(ctx);
+      addTrace("dsh-dafeiyu 本体已加载（0.1.23，Web 客户端）");
+    }catch(e){
+      var box=$("#dafeiyuSettings");
+      if(box)box.textContent="大肥鱼本体加载失败："+e.message;
+    }
+  }};
+  var s=document.createElement("script");
+  s.src="dafeiyu/lib/client.js";
+  s.onerror=function(){
+    var box=$("#dafeiyuSettings");
+    if(box)box.textContent="大肥鱼本体文件没找到（dafeiyu/lib/client.js）";
+  };
+  document.body.appendChild(s);
+}
+
+$("#runtimeCheckBtn").addEventListener("click",function(){
+  var out=$("#runtimeStatus");out.textContent="运行时状态：检测中（首次解压稍等）…";
+  if(window.Android&&window.Android.runtimeStatusAsync){
+    var id=++__cbSeq;__cbs[id]=function(res){
+      try{var j=JSON.parse(res);
+        out.textContent="Python："+(j.python||"无")+" ｜ Node："+(j.node||"无");
+        addTrace("运行时检测："+out.textContent);
+      }catch(e){out.textContent="运行时状态：检测失败 "+res}
+    };
+    window.Android.runtimeStatusAsync(id);
+  }else out.textContent="运行时状态：网页预览没有内置运行时，打包版才有";
+});
+$$("[data-termcmd]").forEach(function(b){
+  b.addEventListener("click",function(){
+    gotoPage("terminal");runCommand(b.getAttribute("data-termcmd"));
+  });
+});
+
+/* ---------- 初始化 ---------- */
+renderPlugins();
+__dfyLoadPlugin();
+renderModels("deepseek");
+applyPricePreset();
+loadSettings();refreshBatteryOptStatus();
+refreshShizuku();
+if(!loadShizukuChoice()&&!state.authorized)openOverlay("firstAuthOverlay");
+resetSession();
+renderBilling();
+termWelcome();
+$("#termPrompt").textContent=promptText();
+if($("#autoUpdateSwitch").getAttribute("aria-checked")==="true")setTimeout(function(){checkUpdate(false)},2500);
+})();
+</script>
+<script>
+(function(){var sp=document.getElementById('studioSplash');function out(){if(!sp)return;sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.remove();},750);}setTimeout(out,2100);sp.addEventListener('click',out);})();
+(function(){var t=document.getElementById('titleScreen');function enter(){t.classList.add('gone');setTimeout(function(){if(t.parentNode)t.remove();},720);}t.addEventListener('click',enter);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter();});})();
+</script></body>
+</html>
