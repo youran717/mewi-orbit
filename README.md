@@ -2,7 +2,7 @@
 
 Mewi Orbit 是运行在安卓手机上的 AI 智能体外壳。它把对话、文件、终端、内置浏览器和插件式能力放在同一个应用里，并可通过 Shizuku 在用户授权后以 shell 身份访问受限目录。
 
-- 当前版本：0.4.2
+- 当前版本：0.4.3
 - 系统要求：Android 8.0 及以上，arm64 设备
 - 包名：`com.youran.mewiorbit`
 - 仓库：`youran717/mewi-orbit`
@@ -25,7 +25,7 @@ Mewi Orbit 是运行在安卓手机上的 AI 智能体外壳。它把对话、�
 
 ## 安装
 
-从 GitHub Releases 下载 `mewi-orbit-0.4.2.apk` 后安装。覆盖安装同签名旧版不会清除设置和历史会话。
+从 GitHub Releases 下载 `mewi-orbit-0.4.3.apk` 后安装。覆盖安装同签名旧版不会清除设置和历史会话。
 
 首次打开会询问是否授权 Shizuku。不授权也能使用对话、普通文件和应用自身身份的终端；受限目录和 shell 身份命令需要先安装并启动 Shizuku，再到「设置 → Shizuku 授权」中允许。
 
@@ -60,13 +60,13 @@ export ANDROID_HOME=/path/to/android-sdk
 BUILD_MODE=debug ./build.sh
 ```
 
-完整 APK 还需要 arm64 Python/Node 运行时包。当前运行时二进制的准确来源与组装清单尚未完全公开记录，因此仅凭 Git 仓库还不能一键复现正式版 0.4.2 APK；详见 [docs/BUILDING.md](docs/BUILDING.md)。设置 `ALLOW_MISSING_RUNTIME=1` 可以只验证 Java/WebView 外壳能否编译，但生成的 APK 不完整。
+完整 APK 还需要 arm64 Python/Node 运行时包。当前运行时二进制的准确来源与组装清单尚未完全公开记录，因此仅凭 Git 仓库还不能一键复现正式版 0.4.3 APK；详见 [docs/BUILDING.md](docs/BUILDING.md)。设置 `ALLOW_MISSING_RUNTIME=1` 可以只验证 Java/WebView 外壳能否编译，但生成的 APK 不完整。
 
 正式发布包必须使用自己的签名钥匙，并通过环境变量传入。不要把 keystore 或签名口令提交到 Git。
 
 ## 当前状态与未真机验证项
 
-0.4.2 已完成本地编译、签名和包内容检查，但以下项目仍需更多真机验证：
+0.4.3 已完成本地编译、签名和包内容检查，但以下项目仍需更多真机验证：
 
 - 每张思考卡单独金额、底部总账累加、进入会话和打开历史会话是否停在最底部。
 - Shizuku 在不同安卓版本和厂商系统上的授权、shell 命令和 `Android/data` 访问。

@@ -367,7 +367,35 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void toast(String m) { MainActivity.this.toast(m); }
-        @JavascriptInterface public String appVersion() { return "0.4.2"; }
+
+        // 原生 HTTP 请求：检查更新走 github.com 的 atom 订阅，不吃 api.github.com 未登录限额，也绕开 WebView 跨域
+        @JavascriptInterface public void fetchTextAsync(int id, String url) {
+            ioPool.execute(() -> {
+                JSONObject o = new JSONObject();
+                try {
+                    if (url == null || !url.startsWith("https://github.com/"))
+                        throw new Exception("只允许请求 github.com");
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(20000);
+                    c.setRequestProperty("User-Agent", "MewiOrbit-Android");
+                    c.setRequestProperty("Accept", "application/atom+xml,text/html,*/*");
+                    int code = c.getResponseCode();
+                    InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                    String body = "";
+                    if (in != null) {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) > 0 && out.size() < 1048576) out.write(buf, 0, n);
+                        body = out.toString("UTF-8");
+                    }
+                    o.put("status", code); o.put("url", c.getURL().toString()); o.put("body", body);
+                } catch (Exception e) {
+                    try { o.put("status", 0); o.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) {}
+                }
+                callbackJs(id, o.toString());
+            });
+        }
+        @JavascriptInterface public String appVersion() { return "0.4.3"; }
         @JavascriptInterface public void setKeepAlive(boolean on) {
             getSharedPreferences("mewi-orbit", MODE_PRIVATE).edit().putBoolean("keepAlive", on).apply();
             runOnUiThread(() -> {

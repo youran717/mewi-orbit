@@ -523,7 +523,7 @@ body.history-open .history-drawer{transform:translateX(0)}
 <div class="corner-info corner-badge corner-badge-left">MEWI ORBIT</div>
 <div class="corner-info corner-badge corner-badge-right">PREVIEW</div>
 <div class="corner-info title-note">Mewi Orbit · © 2026</div>
-<div class="corner-info title-ver">v0.4.2</div>
+<div class="corner-info title-ver">v0.4.3</div>
 </div>
 
 <div class="app">
@@ -534,7 +534,7 @@ body.history-open .history-drawer{transform:translateX(0)}
       <h1>Mewi <span class="grad">Orbit</span></h1>
       <p>Mewi Studio · 喵云社 — 手机智能体外壳</p>
     </div>
-    <span class="ver">0.4.2</span>
+    <span class="ver">0.4.3</span>
   </header>
   <button class="chat-menu-fab" type="button" id="chatMenuBtn" aria-label="打开导航抽屉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
 
@@ -812,7 +812,7 @@ body.history-open .history-drawer{transform:translateX(0)}
       <h3>配置同步 <span class="sub">上传到仓库 / 从仓库拉取</span></h3>
       <div class="field">
         <label for="repoInput">GitHub 仓库（用户名/仓库名）</label>
-        <input id="repoInput" type="text" placeholder="your-name/mewi-orbit-config" autocomplete="off" spellcheck="false">
+        <input id="repoInput" type="text" placeholder="youran717/mewi-orbit-config" autocomplete="off" spellcheck="false">
         <p class="hint">配置文件存为仓库里的 mewi-orbit-config.json。检查更新默认读 youran717/mewi-orbit 的 Release；这里填了仓库时，检查更新改读你填的仓库，不会覆盖已填值。</p>
       </div>
       <div class="field">
@@ -861,12 +861,12 @@ body.history-open .history-drawer{transform:translateX(0)}
         <img loading="lazy" decoding="async" src="about-hero.webp" alt="Mewi Orbit 六人标题背景图">
         <div class="shade">
           <img class="about-logo" loading="lazy" decoding="async" src="logo.webp" alt="Mewi Orbit logo">
-          <div><h4>Mewi Orbit</h4><p>Mewi Studio · 喵云社 · 0.4.2</p></div>
+          <div><h4>Mewi Orbit</h4><p>Mewi Studio · 喵云社 · 0.4.3</p></div>
         </div>
       </div>
       <p style="margin:0;color:var(--muted);font-size:13.5px">手机上的智能体外壳：一切皆插件，适配 Shizuku 访问全部文件，可部署 AstrBot 等程序并用内置浏览器打开本地控制台。</p>
       <button class="menurow" type="button" id="checkUpdateBtn">
-        <span class="mtxt"><b>检查更新</b><span id="updateDesc">当前 0.4.2 · 点击检查有没有新版本</span></span>
+        <span class="mtxt"><b>检查更新</b><span id="updateDesc">当前 0.4.3 · 点击检查有没有新版本</span></span>
         <span class="marrow" aria-hidden="true">›</span>
       </button>
       <div class="switchrow">
@@ -2315,7 +2315,7 @@ $$("[data-browser]").forEach(function(b){
 });
 /* 检查更新：默认读官方仓库；用户填了自定义仓库时优先用自定义仓库，不覆盖已填值。 */
 var checkingUpdate=false;
-var CURRENT_VERSION="0.4.2";
+var CURRENT_VERSION="0.4.3";
 var DEFAULT_UPDATE_REPO={owner:"youran717",repo:"mewi-orbit"};
 function compareVersions(a,b){
   var pa=String(a).replace(/^[vV]/,"").split("-")[0].split(".");
@@ -2342,26 +2342,14 @@ function checkUpdate(manual){
   checkingUpdate=true;desc.textContent="正在检查更新…";
   status.textContent="正在连接 "+rp.owner+"/"+rp.repo+" 的 Release…";
   status.onclick=null;
-  /* 公开 Release 不需要 Token；检查更新不发送本机保存的 GitHub Token。 */
-  fetch("https://api.github.com/repos/"+rp.owner+"/"+rp.repo+"/releases/latest",{headers:{"Accept":"application/vnd.github+json"}})
-  .then(function(r){return r.text().then(function(t){
-    if(!r.ok){
-      if(r.status===404)throw new Error("仓库还没有正式 Release");
-      if(r.status===403||r.status===429)throw new Error("GitHub 访问受限，请稍后再试");
-      throw new Error("GitHub 返回错误（HTTP "+r.status+"）");
-    }
-    return JSON.parse(t);
-  })}).then(function(j){
-    var tag=(j.tag_name||"").replace(/^[vV]/,"");
-    if(!tag)throw new Error("Release 没有版本号");
+  /* 优先走 github.com 的 releases.atom 订阅：不吃 api.github.com 未登录每小时 60 次限额（VPN 共享 IP 更容易撞）。
+     原生桥请求绕开 WebView 跨域；atom 失败再用 API 兜底。检查更新不发送本机 GitHub Token。 */
+  function showResult(tag,downloadUrl,isApk){
     var now=new Date();
     var time="今天 "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
     if(compareVersions(tag,CURRENT_VERSION)>0){
-      var apk=null;
-      (j.assets||[]).forEach(function(a){if(!apk&&/\.apk$/i.test(a.name||""))apk=a});
-      var downloadUrl=apk?apk.browser_download_url:j.html_url;
       desc.textContent="发现新版本 "+tag+" · 当前 "+CURRENT_VERSION;
-      status.textContent="上次检查："+time+" · 新版本 "+tag+"，点这里"+(apk?"下载 APK":"打开 Release 页面");
+      status.textContent="上次检查："+time+" · 新版本 "+tag+"，点这里"+(isApk?"下载 APK":"打开 Release 页面");
       status.style.cursor="pointer";
       status.onclick=function(){window.Android.openBrowser(downloadUrl)};
       if(manual)toast("发现新版本 "+tag);
@@ -2369,18 +2357,56 @@ function checkUpdate(manual){
     }else{
       desc.textContent="当前 "+CURRENT_VERSION+" · 已是最新版";
       status.textContent="上次检查："+time+" · 未发现新版本";
-      status.style.cursor="default";
-      status.onclick=null;
+      status.style.cursor="default";status.onclick=null;
       if(manual)toast("已是最新版 "+CURRENT_VERSION);
       addTrace("检查更新：已是最新版 "+CURRENT_VERSION);
     }
+  }
+  function viaApi(){
+    return fetch("https://api.github.com/repos/"+rp.owner+"/"+rp.repo+"/releases/latest",{headers:{"Accept":"application/vnd.github+json"}})
+    .then(function(r){return r.text().then(function(tx){
+      if(!r.ok){
+        if(r.status===404)throw new Error("仓库还没有正式 Release");
+        if(r.status===403||r.status===429)throw new Error("GitHub 接口限流（未登录每小时 60 次），请稍后再试");
+        throw new Error("GitHub 返回错误（HTTP "+r.status+"）");
+      }
+      return JSON.parse(tx);
+    })}).then(function(j){
+      var tag=(j.tag_name||"").replace(/^[vV]/,"");
+      if(!tag)throw new Error("Release 没有版本号");
+      var apk=null;
+      (j.assets||[]).forEach(function(a){if(!apk&&/\.apk$/i.test(a.name||""))apk=a});
+      showResult(tag,apk?apk.browser_download_url:j.html_url,!!apk);
+    });
+  }
+  var atomUrl="https://github.com/"+rp.owner+"/"+rp.repo+"/releases.atom";
+  var atomPromise;
+  if(window.Android&&window.Android.fetchTextAsync){
+    atomPromise=orbitCall("fetchText",atomUrl).then(function(res){
+      var j;try{j=JSON.parse(res)}catch(e){throw new Error("订阅源返回异常")}
+      if(j.status===404)throw new Error("仓库还没有正式 Release");
+      if(j.status!==200)throw new Error(j.error?("网络连接失败："+j.error):("GitHub 返回错误（HTTP "+j.status+"）"));
+      var m=/\/releases\/tag\/([^"<>\s]+)/.exec(j.body||"");
+      if(!m)throw new Error("订阅源里没有找到版本号");
+      var rawTag=decodeURIComponent(m[1]);
+      var tag=rawTag.replace(/^[vV]/,"");
+      var dl="https://github.com/"+rp.owner+"/"+rp.repo+"/releases/download/"+rawTag+"/mewi-orbit-"+tag+".apk";
+      showResult(tag,dl,true);
+    });
+  }else{
+    atomPromise=Promise.reject(new Error("原生请求不可用"));
+  }
+  atomPromise.catch(function(atomErr){
+    if(/还没有正式 Release/.test(atomErr.message))throw atomErr;
+    return viaApi().catch(function(apiErr){
+      throw new Error(atomErr.message+"；备用接口也失败："+apiErr.message);
+    });
   }).catch(function(e){
     var msg=(e&&e.message)?e.message:"网络连接失败";
     if(/failed to fetch|networkerror|load failed/i.test(msg))msg="网络连接失败，请检查网络后重试";
     desc.textContent="当前 "+CURRENT_VERSION+" · 检查失败";
     status.textContent="检查失败："+msg;
-    status.style.cursor="default";
-    status.onclick=null;
+    status.style.cursor="default";status.onclick=null;
     if(manual)toast("检查更新失败："+msg);
   }).then(function(){checkingUpdate=false});
 }
